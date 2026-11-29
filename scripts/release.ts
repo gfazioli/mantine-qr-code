@@ -207,10 +207,24 @@ async function release() {
     {
       info: `Committing, tagging and pushing ${chalk.cyan(nextVersion)}`,
       success: `${chalk.cyan(nextVersion)} pushed with its tag`,
-      error: `Failed to push ${chalk.cyan(nextVersion)}: nothing was published`,
+      error: `Failed to push ${chalk.cyan(nextVersion)}`,
     },
     async () => {
       if (tagged) {
+        // An atomic push can fail here after origin took both refs (a lost connection): roll back
+        // only when origin is known not to have the tag, or its publish run would go on alone
+        const onOrigin = await git
+          .listRemote(['--tags', 'origin', `refs/tags/${nextVersion}`])
+          .then(
+            (refs) => (refs.trim() ? 'has' : 'lacks'),
+            () => 'may have'
+          );
+        if (onOrigin !== 'lacks') {
+          signale.warn(
+            `origin ${onOrigin} the tag ${nextVersion}, so its publish run may have started: the local commit and tag stay. Check https://github.com/${repoSlug}/actions before retrying.`
+          );
+          return;
+        }
         await git.tag(['-d', nextVersion]);
       }
       if (committed) {
@@ -235,16 +249,19 @@ async function release() {
     {
       info: `Waiting for npm publish: ${chalk.cyan(runUrl)}`,
       success: `The publish run succeeded`,
-      error: `The publish run failed: ${runUrl}`,
+      error: `The publish run did not report success: ${runUrl}`,
     },
     async () => {
       signale.warn(
         [
-          `${nextVersion} is committed and tagged on ${repoSlug}, but npm does not have it.`,
-          `Fix the cause (is the trusted publisher configured on npmjs.com?), then:`,
-          `  gh run rerun ${runId} --repo ${repoSlug} --failed`,
-          `  gh release create ${nextVersion} --repo ${repoSlug} --verify-tag --generate-notes`,
-          `  yarn docs:deploy`,
+          `${nextVersion} is committed and tagged on ${repoSlug}. Open ${runUrl}:`,
+          `- if the run succeeded (only watching it failed), finish the release:`,
+          `    gh release create ${nextVersion} --repo ${repoSlug} --verify-tag --generate-notes`,
+          `    yarn docs:deploy`,
+          `- if it failed, fix the cause (is the trusted publisher configured on npmjs.com?), then`,
+          `  rerun it, wait for it, and finish the release as above once it succeeds:`,
+          `    gh run rerun ${runId} --repo ${repoSlug} --failed`,
+          `    gh run watch ${runId} --repo ${repoSlug} --exit-status`,
         ].join('\n')
       );
     }

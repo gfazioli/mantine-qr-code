@@ -2,6 +2,9 @@ import { Group, Paper, Stack, Text } from '@mantine/core';
 import React from 'react';
 import { QRCode } from './QRCode';
 
+const STORY_IMAGE =
+  'https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-1.png';
+
 export default {
   title: 'Components/QRCode',
   args: {
@@ -112,18 +115,42 @@ export function Usage() {
           <QRCode
             value="https://mantine.dev"
             size="xl"
-            image="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-1.png"
+            image={STORY_IMAGE}
             errorCorrectionLevel="H"
           />
           <QRCode
             value="https://mantine.dev"
             size="xl"
-            image="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/avatars/avatar-1.png"
+            image={STORY_IMAGE}
             errorCorrectionLevel="H"
             dotStyle="dots"
             cornerStyle="dots"
           />
         </Group>
+      </Paper>
+
+      <Paper p="md" withBorder>
+        <Text fw={500} mb="md">
+          Image radius (xs and xl QR codes)
+        </Text>
+        <Stack>
+          {(['xs', 'xl'] as const).map((qrSize) => (
+            <Group key={qrSize}>
+              {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((radius) => (
+                <Stack key={radius} align="center" gap="xs">
+                  <QRCode
+                    value="https://mantine.dev"
+                    size={qrSize}
+                    image={STORY_IMAGE}
+                    errorCorrectionLevel="H"
+                    imageRadius={radius}
+                  />
+                  <Text size="xs">{radius}</Text>
+                </Stack>
+              ))}
+            </Group>
+          ))}
+        </Stack>
       </Paper>
 
       <Paper p="md" withBorder>

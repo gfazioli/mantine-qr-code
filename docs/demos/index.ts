@@ -4,6 +4,7 @@ export { cornerStyles } from './QRCode.demo.cornerStyles';
 export { dotStyles } from './QRCode.demo.dotStyles';
 export { download } from './QRCode.demo.download';
 export { errorCorrection } from './QRCode.demo.errorCorrection';
+export { imageRadius } from './QRCode.demo.imageRadius';
 export { stylesApi } from './QRCode.demo.stylesApi';
 export { usage } from './QRCode.demo.usage';
 export { useCases } from './QRCode.demo.useCases';

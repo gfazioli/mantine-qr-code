@@ -116,6 +116,12 @@ export const configurator: MantineDemo = {
       step: 1,
     },
     {
+      type: 'size',
+      prop: 'imageRadius',
+      initialValue: 'md',
+      libraryValue: null,
+    },
+    {
       type: 'boolean',
       prop: 'imageExcavate',
       initialValue: true,

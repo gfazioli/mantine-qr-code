@@ -60,6 +60,9 @@ Add a logo or image at the center of the QR code. Use `errorCorrectionLevel="H"`
 - `imageSize` (default `0.2`): the image side as a fraction of the QR code, quiet zone excluded. Keep it small enough for the error correction level to recover the modules it hides.
 - `imagePadding` (default `1`): the clearance around the image, in modules. The cleared area spans an odd number of whole modules so it stays centered, so the clearance can differ from `imagePadding` by up to half a module.
 - `imageExcavate` (default `true`): removes the modules behind the image and its padding. Set it to `false` to draw the image over the modules instead.
+- `imageRadius`: the image's corner radius, laid out on a 64px square and scaled with the image, so it looks the same at any QR size and payload. `md` rounds the image as it rounds a 64px box and `xl` makes it a circle. A number is in pixels on that square, a percentage is of the image side. Without it the image keeps square corners.
+
+<Demo data={demos.imageRadius} />
 
 ## Download
 

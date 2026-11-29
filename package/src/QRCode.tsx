@@ -19,7 +19,7 @@ import React, { useMemo } from 'react';
 import { dotPath, type DotStyle } from './lib/dot-shapes';
 import { finderPatternPaths, type CornerStyle } from './lib/finder-shapes';
 import { generateQRMatrix, isFinderPattern } from './lib/qr-encoder';
-import { getExcavationBounds } from './lib/utils';
+import { getExcavationBounds, getImageClipRadius } from './lib/utils';
 import classes from './QRCode.module.css';
 
 export type QRCodeErrorCorrectionLevel = 'L' | 'M' | 'Q' | 'H';
@@ -73,7 +73,7 @@ export interface QRCodeBaseProps {
   /** Image side as a fraction of the QR code side, quiet zone excluded (0-1) */
   imageSize?: number;
 
-  /** Border radius of the center image */
+  /** Border radius of the center image, as on a 64px square, scaled with the image; a percentage is of the image side */
   imageRadius?: MantineRadius | (string & {}) | number;
 
   /** Clearance around the image in modules, within half a module so the cleared area stays centred */
@@ -228,8 +228,12 @@ export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {
       const imgPixelSize = imageModules * cellSize;
       const imgX = (viewBoxSize - imgPixelSize) / 2;
       const imgY = (viewBoxSize - imgPixelSize) / 2;
-      const imgRad = imageRadius !== undefined ? getRadius(imageRadius) : '0';
-      imageElement = { x: imgX, y: imgY, size: imgPixelSize, radius: imgRad };
+      imageElement = {
+        x: imgX,
+        y: imgY,
+        size: imgPixelSize,
+        radius: getImageClipRadius(imageRadius, imageModules),
+      };
     }
 
     return { viewBoxSize, modulesPath, finders, imageElement };

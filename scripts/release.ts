@@ -5,10 +5,19 @@ import { simpleGit } from 'simple-git';
 import { getNextVersion, VersionIncrement, VersionStage } from 'version-next';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
-import { $ } from 'zx';
+import { $, sleep } from 'zx';
 import { run } from './run';
 import { updateVersion } from './update-version';
 import path from 'node:path';
+
+/**
+ * The release flow: this script builds as a preflight, bumps the version, commits, tags and pushes
+ * the commit and the tag together. The tag starts `.github/workflows/publish.yml`, which publishes
+ * to npm with trusted publishing (OIDC, no token on this machine). The script waits for that run,
+ * then creates the GitHub release here, because the curated notes come from a local, gitignored
+ * `CHANGELOG.md`. `release:*` deploys the docs after it.
+ */
+const PUBLISH_WORKFLOW = 'publish.yml';
 
 function extractChangelogBody(changelogPath: string): string {
   // CHANGELOG.md is optional: release announcements live in Notion, and the GitHub release notes
@@ -91,6 +100,20 @@ async function resolveRepoSlug(): Promise<string> {
   return parseRepoSlug(packageJson.repository.url || packageJson.repository);
 }
 
+/** The id of the publish run the pushed tag started: it shows up a few seconds after the push. */
+async function findPublishRun(repoSlug: string, commit: string): Promise<string> {
+  for (let attempt = 0; attempt < 24; attempt++) {
+    const result =
+      await $`gh run list --repo ${repoSlug} --workflow ${PUBLISH_WORKFLOW} --commit ${commit} --event push --json databaseId --limit 1`.quiet();
+    const [found] = JSON.parse(result.stdout) as { databaseId: number }[];
+    if (found) {
+      return String(found.databaseId);
+    }
+    await sleep(5000);
+  }
+  throw new Error(`no ${PUBLISH_WORKFLOW} run for ${commit} after two minutes`);
+}
+
 const packageJsonPath = path.join(process.cwd(), 'package/package.json');
 const packageJson = fs.readJsonSync(packageJsonPath);
 const { argv } = yargs(hideBin(process.argv)) as any;
@@ -113,6 +136,19 @@ async function release() {
       'Working directory is not clean, commit all changes before publishing the package.'
     );
 
+    process.exit(1);
+  }
+
+  // npm refuses a trusted publish whose package.json repository is not the publishing repository:
+  // find out here, before a tag is pushed that cannot be published
+  const repoSlug = await resolveRepoSlug();
+  const packageRepoSlug = parseRepoSlug(
+    packageJson.repository?.url ?? packageJson.repository ?? ''
+  );
+  if (packageRepoSlug !== repoSlug) {
+    signale.error(
+      `package/package.json repository is ${chalk.cyan(packageRepoSlug)}, but origin is ${chalk.cyan(repoSlug)}: npm would reject the publish.`
+    );
     process.exit(1);
   }
 
@@ -147,44 +183,74 @@ async function release() {
     error: 'Failed to build the package',
   });
 
-  await fs.copyFile(
-    path.join(process.cwd(), 'README.md'),
-    path.join(process.cwd(), 'package/README.md')
-  );
-
-  await fs.copyFile(
-    path.join(process.cwd(), 'LICENSE'),
-    path.join(process.cwd(), 'package/LICENSE')
-  );
-
-  await fs.copyFile(
-    path.join(process.cwd(), 'CODE_OF_CONDUCT.md'),
-    path.join(process.cwd(), 'package/CODE_OF_CONDUCT.md')
-  );
-
-  await fs.copyFile(
-    path.join(process.cwd(), 'CONTRIBUTING.md'),
-    path.join(process.cwd(), 'package/CONTRIBUTING.md')
-  );
-
   const revertVersion = await updateVersion(nextVersion);
+  const branch = gitStatus.current;
+  let committed = false;
+  let tagged = false;
 
   await run(
-    $`cd ./package && npm publish --access public --tag ${versionStage ? 'next' : 'latest'}`,
+    (async () => {
+      await git.add([packageJsonPath]);
+      await git.commit(`Release ${nextVersion}`);
+      committed = true;
+      await git.addTag(nextVersion);
+      tagged = true;
+      // Both or neither: a tag pushed without its commit would publish a commit master never had
+      await git.raw([
+        'push',
+        '--atomic',
+        'origin',
+        `HEAD:refs/heads/${branch}`,
+        `refs/tags/${nextVersion}`,
+      ]);
+    })(),
     {
-      info: 'Publishing the package to npm',
-      success: 'The package has been published to npm',
-      error: 'Failed to publish the package to npm',
+      info: `Committing, tagging and pushing ${chalk.cyan(nextVersion)}`,
+      success: `${chalk.cyan(nextVersion)} pushed with its tag`,
+      error: `Failed to push ${chalk.cyan(nextVersion)}: nothing was published`,
     },
-    revertVersion
+    async () => {
+      if (tagged) {
+        await git.tag(['-d', nextVersion]);
+      }
+      if (committed) {
+        await git.reset(['--hard', 'HEAD~1']);
+      } else {
+        await git.reset([packageJsonPath]);
+        await revertVersion();
+      }
+    }
   );
 
-  await git.add([packageJsonPath]);
-  await git.commit(`Release ${nextVersion}`);
-  await git.push();
+  const releaseCommit = (await git.revparse(['HEAD'])).trim();
+  const runId = await run(findPublishRun(repoSlug, releaseCommit), {
+    info: `Looking for the ${chalk.cyan(PUBLISH_WORKFLOW)} run of ${chalk.cyan(nextVersion)}`,
+    success: `Found the publish run`,
+    error: `No ${PUBLISH_WORKFLOW} run started for ${nextVersion}: check the Actions tab`,
+  });
+  const runUrl = `https://github.com/${repoSlug}/actions/runs/${runId}`;
+
+  await run(
+    $`gh run watch ${runId} --repo ${repoSlug} --exit-status --compact`.quiet(),
+    {
+      info: `Waiting for npm publish: ${chalk.cyan(runUrl)}`,
+      success: `The publish run succeeded`,
+      error: `The publish run failed: ${runUrl}`,
+    },
+    async () => {
+      signale.warn(
+        [
+          `${nextVersion} is committed and tagged on ${repoSlug}, but npm does not have it.`,
+          `Fix the cause (is the trusted publisher configured on npmjs.com?), then:`,
+          `  gh run rerun ${runId} --repo ${repoSlug} --failed`,
+          `  gh release create ${nextVersion} --repo ${repoSlug} --verify-tag --generate-notes`,
+          `  yarn docs:deploy`,
+        ].join('\n')
+      );
+    }
+  );
 
   const changelogBody = extractChangelogBody(path.join(process.cwd(), 'CHANGELOG.md'));
-  const repoSlug = await resolveRepoSlug();
 
   const tags = await git.tags();
   const previousTag = tags.all.includes(nextVersion)
@@ -197,7 +263,7 @@ async function release() {
   ).trim();
 
   await run(
-    $`gh release create ${nextVersion} --repo ${repoSlug} --target master --title ${autoNotes.name} --notes ${releaseBody}`,
+    $`gh release create ${nextVersion} --repo ${repoSlug} --verify-tag --title ${autoNotes.name} --notes ${releaseBody}`,
     {
       info: `Creating GitHub release ${chalk.cyan(nextVersion)}`,
       success: `GitHub release ${chalk.cyan(nextVersion)} created`,

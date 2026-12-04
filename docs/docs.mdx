@@ -49,7 +49,7 @@ export const Cap = ({ title, note }) => (
       <Table.Td ta="center"><No /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Corner styles" note="cornerStyle draws the three finder patterns as square, rounded or dots — core draws them square" /></Table.Td>
+      <Table.Td><Cap title="Corner styles" note="cornerStyle draws the three finder patterns as square, rounded or dots — core draws them square, and its docs advise keeping finder and alignment patterns solid squares so scanners can locate the code: test styled codes with the scanners your users have" /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><No /></Table.Td>
     </Table.Tr>
@@ -89,7 +89,7 @@ export const Cap = ({ title, note }) => (
       <Table.Td ta="center"><No /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Error correction and capacity" note="errorCorrectionLevel L, M, Q or H, M by default, in both. Both pick the QR version (up to 40) automatically and have the same limits for a value in one mode, from 2,953 bytes at L to 1,273 at H (mixed content can go further here, see Compact codes); a longer value renders an empty code" /></Table.Td>
+      <Table.Td><Cap title="Error correction and capacity" note="errorCorrectionLevel L, M, Q or H, M by default, in both. Both pick the QR version (up to 40) automatically and have the same limits, for ordinary text from 2,953 bytes at L to 1,273 at H (mixed content can go further here, see Compact codes); a longer value renders an empty code" /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
@@ -139,7 +139,7 @@ export const Cap = ({ title, note }) => (
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="attributes prop" note="The Styles API attributes prop sets attributes on inner elements, e.g. aria-hidden on the SVG of a decorative code — here the prop is not applied to the inner elements" /></Table.Td>
+      <Table.Td><Cap title="attributes prop" note="The Styles API attributes prop sets attributes on inner elements, e.g. aria-hidden on the SVG of a decorative code — here the prop is accepted but not applied: it ends up on the root as a stray HTML attribute" /></Table.Td>
       <Table.Td ta="center"><No /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
@@ -149,7 +149,7 @@ export const Cap = ({ title, note }) => (
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="No extra dependency" note="The encoder is part of @mantine/core, about 4 kB gzipped once used — this package depends on qrcode, about 9.7 kB gzipped in a browser bundle" /></Table.Td>
+      <Table.Td><Cap title="No extra dependency" note="The encoder is part of @mantine/core, about 4 kB gzipped once used — this package depends on qrcode, about 9.6 kB gzipped in a browser bundle" /></Table.Td>
       <Table.Td ta="center"><No /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
@@ -159,14 +159,14 @@ export const Cap = ({ title, note }) => (
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Props type" note="QRCodeProps and the QRCode.Props namespace type every prop — here QRCodeBaseProps types the component's own props" /></Table.Td>
+      <Table.Td><Cap title="Props type" note="QRCodeProps and the QRCode.Props namespace type every prop — here QRCodeBaseProps types the component's own props, and the full set is QRCodeFactory['props']" /></Table.Td>
       <Table.Td ta="center"><No /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
   </Table.Tbody>
 </Table>
 
-**When to use which.** Reach for the core `QRCode` for a plain square code, a logo that is any React element, or a renderer of your own built on `encodeQR`, with nothing extra to install. Reach for `QRCode` when the code is part of the design — rounded or dotted modules and corners, a color for each part, a logo cleared from the modules — when users download it as an image, or when the app runs a Mantine version older than 9.9.
+**When to use which.** Reach for the core `QRCode` for a plain square code, a logo that is any React element, or a renderer of your own built on `encodeQR`, with nothing extra to install. Reach for `QRCode` when the code is part of the design — rounded or dotted modules and corners, a color for each part, a logo cleared from the modules — when users download it as an image, or when the app runs a Mantine 9 version older than 9.9.
 
 **Using both in one app.** The two components share the name `QRCode`, so import this one under another name:
 

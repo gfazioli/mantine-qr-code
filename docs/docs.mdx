@@ -64,7 +64,7 @@ export const Cap = ({ title, note }) => (
       <Table.Td ta="center"><No /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Download and export" note="useQRCodeDownload saves the code as SVG, PNG, JPEG or WebP at a chosen scale (4 by default), or returns it as a data URL, with the image embedded when its server allows it (CORS) — core has no export" /></Table.Td>
+      <Table.Td><Cap title="Download and export" note="useQRCodeDownload saves the code as SVG, or as PNG, JPEG or WebP at a chosen scale (4 pixels per module by default), or returns it as a data URL, with the image embedded when its server allows it (CORS) — core has no export" /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><No /></Table.Td>
     </Table.Tr>
@@ -84,7 +84,7 @@ export const Cap = ({ title, note }) => (
       <Table.Td ta="center"><No /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Polymorphic root" note="component and renderRoot change the root element, e.g. a link that opens the encoded URL — core's root is always a div" /></Table.Td>
+      <Table.Td><Cap title="Typed polymorphic root" note="component and renderRoot change the root element in both. Here the root's props follow the element, so component=&quot;a&quot; accepts href for a link that opens the encoded URL — in core the props stay those of a div, so a link goes through renderRoot" /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><No /></Table.Td>
     </Table.Tr>
@@ -175,7 +175,7 @@ import { QRCode } from '@mantine/core';
 import { QRCode as GfQRCode } from '@gfazioli/mantine-qr-code';
 ```
 
-They also read the same theme entry: the `defaultProps`, `classNames`, `styles` and `vars` of `theme.components.QRCode` reach both. A default prop that only one of them knows is rendered by the other as an HTML attribute on its root — core's `margin` and `logo` here, and in core this package's `dotStyle`, `cornerStyle`, `quietZone`, `background`, `radius`, `image` and the other `image*` props, with a React unknown-prop warning for the camelCase ones — and a size preset such as `lg` is not a valid size for core. Keep that entry to the props both share, such as `color` and `errorCorrectionLevel`, and give this package its own defaults with `GfQRCode.withProps()`. The static classes `.mantine-QRCode-root` and `.mantine-QRCode-svg` match both components too; the CSS variables do not clash (`--qr-code-*` here, `--qr-*` in core).
+They also read the same theme entry: the `defaultProps`, `classNames`, `styles` and `vars` of `theme.components.QRCode` reach both. A default prop that only one of them knows is rendered by the other as an HTML attribute on its root — core's `margin` and `logo` here, and in core this package's `dotStyle`, `cornerStyle`, `quietZone`, `background`, `radius`, `image` and the other `image*` props, with a React unknown-prop warning for the camelCase ones — and a size preset such as `lg` is not a valid size for core. Keep that entry to the props both share, such as `color` and `errorCorrectionLevel`, and give this package its own defaults in a small wrapper, such as `const AppQRCode = (props) => <GfQRCode dotStyle="dots" {...props} />`. The static classes `.mantine-QRCode-root` and `.mantine-QRCode-svg` match both components too; the CSS variables do not clash (`--qr-code-*` here, `--qr-*` in core).
 
 ## Usage
 

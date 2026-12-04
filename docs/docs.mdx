@@ -1,3 +1,5 @@
+import { Table, Text } from '@mantine/core';
+import { IconCheck, IconX } from '@tabler/icons-react';
 import { InstallScript } from './components/InstallScript/InstallScript';
 import * as demos from './demos';
 
@@ -16,6 +18,159 @@ You can import styles within a layer `@layer mantine-qr-code` by importing `@gfa
 ```tsx
 import '@gfazioli/mantine-qr-code/styles.layer.css';
 ```
+
+## Comparison with Mantine core QRCode
+
+Since version 9.9, Mantine core ships a first-party [QRCode](https://mantine.dev/core/qr-code/) component. The basics overlap — an SVG code with the four error correction levels, colors, a quiet zone, a centered logo and the Styles API — but the two make different trade-offs.
+
+export const Yes = () => <IconCheck size={20} stroke={2.5} color="var(--mantine-color-teal-6)" aria-label="Supported" />;
+
+export const No = () => <IconX size={18} stroke={2} color="var(--mantine-color-red-6)" aria-label="Not available" />;
+
+export const Cap = ({ title, note }) => (
+  <>
+    <Text size="sm" fw={500}>{title}</Text>
+    {note && <Text size="xs" c="dimmed">{note}</Text>}
+  </>
+);
+
+<Table striped withTableBorder withColumnBorders verticalSpacing="sm" my="md">
+  <Table.Thead>
+    <Table.Tr>
+      <Table.Th>Capability</Table.Th>
+      <Table.Th ta="center" w={140}>QRCode</Table.Th>
+      <Table.Th ta="center" w={140}>Core QRCode</Table.Th>
+    </Table.Tr>
+  </Table.Thead>
+  <Table.Tbody>
+    <Table.Tr>
+      <Table.Td><Cap title="Dot styles" note="dotStyle draws the data modules as square, rounded or dots — core draws square modules" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Corner styles" note="cornerStyle draws the three finder patterns as square, rounded or dots — core draws them square" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Styles API for each part of the code" note="background, modules, finderPattern, finderOuter, finderInner and image selectors, e.g. corners in another color than the modules — core draws every module, corners included, as one path" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Logo cleared from the code" note="The image is drawn inside the SVG and imageExcavate (on by default) removes the modules behind it, plus imagePadding modules of clearance; imageSize (0.2 of the code) and imageRadius size and round it — core lays the logo in a box over the code, a quarter of its side with 4px padding and a small radius, resized through the Styles API" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Download and export" note="useQRCodeDownload saves the code as SVG, PNG, JPEG or WebP at a chosen scale (4 by default), or returns it as a data URL, with the image embedded when its server allows it (CORS) — core has no export" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Size presets" note="size takes xs to xl (80 to 256px) as well as a number or a CSS value, md (160px) by default — core takes a number, converted to rem, or a CSS value, 160px by default" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Compact codes for mixed content" note="A value that mixes text, capitals and runs of digits is split into byte, alphanumeric and numeric segments, so it can fit a smaller code: an order URL ending in 32 digits is 33 modules a side here and 37 in core at level M — core encodes the whole value in one mode" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Works with any Mantine 9" note="Peer dependency @mantine/core >=9.0.0 — core QRCode needs Mantine 9.9 or later" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Error correction and capacity" note="errorCorrectionLevel L, M, Q or H, M by default, in both. Both pick the QR version (up to 40) automatically and hold the same amount of text, from 2,953 bytes at L to 1,273 at H; a longer value renders an empty code" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Quiet zone" note="quietZone here, 1 module by default — margin in core, 4 modules (the minimum in the QR specification) by default" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Colors and background" note="color takes a theme key (blue, blue.7) or any CSS color in both, dark by default here and black in core. background here takes a theme key, a CSS color or transparent and is drawn inside the SVG, so exports keep it — in core the bg style prop colors the root. White by default in both" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Rounded corners" note="radius here takes a theme radius and clips the code's box — in core the bdrs style prop rounds the root" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Logo in the center" note="image here, the URL of an image drawn inside the SVG — logo in core, a React node in a box over the SVG. Both recommend errorCorrectionLevel=&quot;H&quot; with a logo" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Styles API" note="Both: root and svg, with classNames, styles, vars and unstyled, and the static classes mantine-QRCode-root and mantine-QRCode-svg. Six more selectors here (see above), logo in core" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Server-side rendering" note="Both draw the SVG during render, with no effect, so the code is already in the server HTML" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Accessible SVG" note="Both render the SVG with role=&quot;img&quot; and a label: &quot;QR Code:&quot; and the value here, the value in core" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Any React node as the logo" note="logo takes an icon, an Avatar or any other element — image here takes the URL of an image" /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Custom accessible name" note="aria-label and aria-labelledby name the SVG, which is named after the value by default — here the SVG label is always &quot;QR Code:&quot; and the value, and an aria-label prop goes to the root element" /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="attributes prop" note="The Styles API attributes prop sets attributes on inner elements, e.g. aria-hidden on the SVG of a decorative code — here the prop is not applied to the inner elements" /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Encoder function" note="encodeQR returns the module matrix for a renderer of your own (canvas, gradients) and throws a RangeError when the value is too long, so it can validate input — the encoder here is internal" /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="No extra dependency" note="The encoder is part of @mantine/core, about 4 kB gzipped once used — this package depends on qrcode, about 9.7 kB gzipped in a browser bundle" /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Text with an emoji cut in half" note="A lone UTF-16 surrogate, e.g. left by slicing a string in the middle of an emoji, is replaced with U+FFFD and the code renders — here the code renders empty" /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Props type" note="QRCodeProps and the QRCode.Props namespace type every prop — here QRCodeBaseProps types the component's own props" /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+  </Table.Tbody>
+</Table>
+
+**When to use which.** Reach for the core `QRCode` for a plain square code, a logo that is any React element, or a renderer of your own built on `encodeQR`, with nothing extra to install. Reach for `QRCode` when the code is part of the design — rounded or dotted modules and corners, a color for each part, a logo cleared from the modules — when users download it as an image, or when the app runs a Mantine version older than 9.9.
+
+**Using both in one app.** The two components share the name `QRCode`, so import this one under another name:
+
+```tsx
+import { QRCode } from '@mantine/core';
+import { QRCode as GfQRCode } from '@gfazioli/mantine-qr-code';
+```
+
+They also read the same theme entry: the `defaultProps`, `classNames`, `styles` and `vars` of `theme.components.QRCode` reach both. A default prop that only one of them knows is rendered by the other as an HTML attribute on its root — core's `margin` and `logo` here, this package's `dotStyle`, `quietZone`, `background` and `image` in core — and a size preset such as `lg` is not a valid size for core. Keep that entry to the props both share, such as `color` and `errorCorrectionLevel`, and give this package its own defaults with `GfQRCode.withProps()`. The static classes `.mantine-QRCode-root` and `.mantine-QRCode-svg` match both components too; the CSS variables do not clash (`--qr-code-*` here, `--qr-*` in core).
 
 ## Usage
 

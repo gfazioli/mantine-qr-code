@@ -59,7 +59,7 @@ export const Cap = ({ title, note }) => (
       <Table.Td ta="center"><No /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Logo cleared from the code" note="The image is drawn inside the SVG and imageExcavate (on by default) removes the modules behind it, plus imagePadding modules of clearance; imageSize (0.2 of the code) and imageRadius size and round it — core lays the logo in a box over the code, a quarter of its side with 4px padding and a small radius, resized through the Styles API" /></Table.Td>
+      <Table.Td><Cap title="Logo cut out on the module grid" note="The image is drawn inside the SVG and imageExcavate (on by default) removes the whole modules behind it, plus imagePadding modules of clearance; imageSize (0.2 of the code, quiet zone excluded) and imageRadius size and round it — core keeps every module and covers them with a box in the code's background color, a quarter of the root's side (quiet zone included) with 4px padding and a small radius, so the modules at its edge can be cut mid-way; resized through the Styles API" /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><No /></Table.Td>
     </Table.Tr>
@@ -74,7 +74,7 @@ export const Cap = ({ title, note }) => (
       <Table.Td ta="center"><No /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Compact codes for mixed content" note="A value that mixes text, capitals and runs of digits is split into byte, alphanumeric and numeric segments, so it can fit a smaller code: an order URL ending in 32 digits is 33 modules a side here and 37 in core at level M — core encodes the whole value in one mode" /></Table.Td>
+      <Table.Td><Cap title="Compact codes for mixed content" note="A value that mixes text, capitals and runs of digits is split into byte, alphanumeric and numeric segments, so it can fit a smaller code: a 64-character order URL ending in 32 digits is 33 modules a side here and 37 in core at level M — core encodes the whole value in one mode" /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><No /></Table.Td>
     </Table.Tr>
@@ -84,7 +84,12 @@ export const Cap = ({ title, note }) => (
       <Table.Td ta="center"><No /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Error correction and capacity" note="errorCorrectionLevel L, M, Q or H, M by default, in both. Both pick the QR version (up to 40) automatically and hold the same amount of text, from 2,953 bytes at L to 1,273 at H; a longer value renders an empty code" /></Table.Td>
+      <Table.Td><Cap title="Polymorphic root" note="component and renderRoot change the root element, e.g. a link that opens the encoded URL — core's root is always a div" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Error correction and capacity" note="errorCorrectionLevel L, M, Q or H, M by default, in both. Both pick the QR version (up to 40) automatically and have the same limits for a value in one mode, from 2,953 bytes at L to 1,273 at H (mixed content can go further here, see Compact codes); a longer value renders an empty code" /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
@@ -170,7 +175,7 @@ import { QRCode } from '@mantine/core';
 import { QRCode as GfQRCode } from '@gfazioli/mantine-qr-code';
 ```
 
-They also read the same theme entry: the `defaultProps`, `classNames`, `styles` and `vars` of `theme.components.QRCode` reach both. A default prop that only one of them knows is rendered by the other as an HTML attribute on its root — core's `margin` and `logo` here, this package's `dotStyle`, `quietZone`, `background` and `image` in core — and a size preset such as `lg` is not a valid size for core. Keep that entry to the props both share, such as `color` and `errorCorrectionLevel`, and give this package its own defaults with `GfQRCode.withProps()`. The static classes `.mantine-QRCode-root` and `.mantine-QRCode-svg` match both components too; the CSS variables do not clash (`--qr-code-*` here, `--qr-*` in core).
+They also read the same theme entry: the `defaultProps`, `classNames`, `styles` and `vars` of `theme.components.QRCode` reach both. A default prop that only one of them knows is rendered by the other as an HTML attribute on its root — core's `margin` and `logo` here, and in core this package's `dotStyle`, `cornerStyle`, `quietZone`, `background`, `radius`, `image` and the other `image*` props, with a React unknown-prop warning for the camelCase ones — and a size preset such as `lg` is not a valid size for core. Keep that entry to the props both share, such as `color` and `errorCorrectionLevel`, and give this package its own defaults with `GfQRCode.withProps()`. The static classes `.mantine-QRCode-root` and `.mantine-QRCode-svg` match both components too; the CSS variables do not clash (`--qr-code-*` here, `--qr-*` in core).
 
 ## Usage
 

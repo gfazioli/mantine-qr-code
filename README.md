@@ -1,6 +1,6 @@
 # Mantine QR Code Component
 
-<img alt="Mantine QR Code" src="https://github.com/gfazioli/mantine-qr-code/blob/master/logo.jpeg" />
+<img alt="Mantine QR Code" src="https://mantine-extensions.vercel.app/images/mantine-qr-code.jpeg" />
 
 <div align="center">
 

@@ -7,13 +7,13 @@ import { QRCode } from "@gfazioli/mantine-qr-code";
 
 function Demo() {
   return (
-    <QRCode{{props}} value="https://mantine.dev" size="xl" />
+    <QRCode{{props}} value="https://mantine.dev" size="xl" quietZone={2} />
   );
 }
 `;
 
 function Demo(props: any) {
-  return <QRCode {...props} value="https://mantine.dev" size="xl" />;
+  return <QRCode {...props} value="https://mantine.dev" size="xl" quietZone={2} />;
 }
 
 export const stylesApi: MantineDemo = {

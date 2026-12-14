@@ -44,10 +44,25 @@ function buildAllDarkModules(size: number): { size: number; data: Uint8Array } {
   return { size, data: new Uint8Array(size * size).fill(1) };
 }
 
+/**
+ * Switches a test can set on `globalThis`:
+ * - `qrMockUseReal`: delegate to the real library, for tests that need real matrices (the
+ *   mock ignores its input). `jest.requireActual` reaches the CommonJS module without the
+ *   esbuild-jest default-import interop that broke the real import (issue #1);
+ * - `qrMockThrow`: throw this error, as the real library does for a value that is too long.
+ */
+type MockGlobal = { qrMockAllDarkSize?: number; qrMockUseReal?: boolean; qrMockThrow?: Error };
+
 const qrcode = {
-  create: (_value: string, _options?: Record<string, unknown>) => {
-    const allDarkSize = (globalThis as { qrMockAllDarkSize?: number }).qrMockAllDarkSize;
-    return { modules: allDarkSize ? buildAllDarkModules(allDarkSize) : buildModules() };
+  create: (value: string, options?: Record<string, unknown>) => {
+    const { qrMockAllDarkSize, qrMockUseReal, qrMockThrow } = globalThis as MockGlobal;
+    if (qrMockThrow) {
+      throw qrMockThrow;
+    }
+    if (qrMockUseReal) {
+      return jest.requireActual('qrcode').create(value, options);
+    }
+    return { modules: qrMockAllDarkSize ? buildAllDarkModules(qrMockAllDarkSize) : buildModules() };
   },
 };
 

@@ -40,3 +40,32 @@
 .image {
   /* Center image overlay — useful for targeted styling (e.g. opacity, filters) */
 }
+
+/* With a logo only: one grid cell, so the logo is centred on the SVG's box */
+.root[data-with-logo] {
+  display: inline-grid;
+}
+
+.root[data-with-logo] > .svg,
+.logo {
+  grid-area: 1 / 1;
+}
+
+.logo {
+  place-self: center;
+  width: calc(100% * var(--qr-code-logo-fraction));
+  height: calc(100% * var(--qr-code-logo-fraction));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--qr-code-logo-radius, 0);
+  pointer-events: none;
+}
+
+.logo :where(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

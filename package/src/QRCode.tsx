@@ -3,6 +3,7 @@ import {
   createVarsResolver,
   getRadius,
   getSize,
+  getEnv,
   getThemeColor,
   polymorphicFactory,
   useProps,
@@ -19,7 +20,7 @@ import React, { useMemo } from 'react';
 import { dotPath, type DotStyle } from './lib/dot-shapes';
 import { finderPatternPaths, type CornerStyle } from './lib/finder-shapes';
 import { generateQRMatrix, isFinderPattern } from './lib/qr-encoder';
-import { getExcavationBounds, getImageClipRadius } from './lib/utils';
+import { getExcavationBounds, getImageClipRadius, getLogoRadius, getQuietZone } from './lib/utils';
 import classes from './QRCode.module.css';
 
 export type QRCodeErrorCorrectionLevel = 'L' | 'M' | 'Q' | 'H';
@@ -33,7 +34,8 @@ export type QRCodeStylesNames =
   | 'finderPattern'
   | 'finderOuter'
   | 'finderInner'
-  | 'image';
+  | 'image'
+  | 'logo';
 
 export interface QRCodeCssVariables {
   root: '--qr-code-size' | '--qr-code-radius' | '--qr-code-color' | '--qr-code-background';
@@ -58,7 +60,7 @@ export interface QRCodeBaseProps {
   /** Error correction level: L (7%), M (15%), Q (25%), H (30%) */
   errorCorrectionLevel?: QRCodeErrorCorrectionLevel;
 
-  /** Quiet zone modules around the QR code */
+  /** Quiet zone around the code, a non-negative number of modules. The QR specification asks for 4; the default, 1, relies on a light page around the code */
   quietZone?: number;
 
   /** Data module style */
@@ -67,24 +69,30 @@ export interface QRCodeBaseProps {
   /** Finder pattern (corner) style */
   cornerStyle?: QRCodeCornerStyle;
 
-  /** URL of an image/logo to overlay at center */
+  /** URL of an image/logo to overlay at center, drawn inside the SVG and included in exports */
   image?: string;
 
-  /** Image side as a fraction of the QR code side, quiet zone excluded (0-1) */
+  /** Any React node (an icon, an Avatar, an inline SVG) drawn at center over the cleared area; ignored when `image` is set, and not included in exports */
+  logo?: React.ReactNode;
+
+  /** Image or logo side as a fraction of the QR code side, quiet zone excluded (0-1) */
   imageSize?: number;
 
-  /** Border radius of the center image, as on a 64px square, scaled with the image; a percentage is of the image side */
+  /** Border radius of the center image or logo, as on a 64px square, scaled with it; a percentage is of its side */
   imageRadius?: MantineRadius | (string & {}) | number;
 
-  /** Clearance around the image in modules, within half a module so the cleared area stays centred */
+  /** Clearance around the image or logo in modules, within half a module so the cleared area stays centred */
   imagePadding?: number;
 
-  /** Remove QR modules behind the image */
+  /** Remove QR modules behind the image or logo */
   imageExcavate?: boolean;
 }
 
+export interface QRCodeProps
+  extends QRCodeBaseProps, BoxProps, StylesApiProps<QRCodeFactory>, ElementProps<'div', 'color'> {}
+
 export type QRCodeFactory = PolymorphicFactory<{
-  props: QRCodeBaseProps & BoxProps & StylesApiProps<QRCodeFactory> & ElementProps<'div', 'color'>;
+  props: QRCodeProps;
   defaultComponent: 'div';
   defaultRef: HTMLDivElement;
   stylesNames: QRCodeStylesNames;
@@ -122,8 +130,19 @@ const varsResolver = createVarsResolver<QRCodeFactory>((theme, props) => {
   };
 });
 
+function hasNode(node: React.ReactNode): boolean {
+  return node !== undefined && node !== null && node !== false && node !== '';
+}
+
 export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {
-  const props = useProps('QRCode', defaultProps, _props);
+  // Two theme names: `QRCode`, shared with Mantine's core QRCode, then `GfQRCode`, which reaches
+  // this component alone and wins on conflicts. Chained calls, because `useProps` accepts an
+  // array of names only since @mantine/core 9.2.0.
+  const props = useProps(
+    'GfQRCode',
+    useProps('QRCode', defaultProps, {} as QRCodeProps),
+    _props
+  ) as QRCodeProps;
   const {
     classNames,
     className,
@@ -131,6 +150,8 @@ export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {
     styles,
     unstyled,
     vars,
+    attributes,
+    mod,
     value,
     size,
     radius,
@@ -141,6 +162,7 @@ export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {
     dotStyle,
     cornerStyle,
     image,
+    logo,
     imageSize,
     imageRadius,
     imagePadding,
@@ -149,7 +171,7 @@ export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {
   } = props;
 
   const getStyles = useStyles<QRCodeFactory>({
-    name: 'QRCode',
+    name: ['QRCode', 'GfQRCode'],
     classes,
     props,
     className,
@@ -157,6 +179,7 @@ export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {
     classNames,
     styles,
     unstyled,
+    attributes,
     vars,
     varsResolver,
   });
@@ -167,10 +190,19 @@ export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {
     }
     try {
       return generateQRMatrix(value, errorCorrectionLevel);
-    } catch {
+    } catch (error) {
+      // A value too long for a version 40 code is expected and renders an empty code; anything
+      // else is a bug worth seeing, while the render still falls back to an empty code.
+      if (!(error instanceof RangeError) && getEnv() !== 'production') {
+        // eslint-disable-next-line no-console
+        console.error('[QRCode] Could not encode the value, rendering an empty code:', error);
+      }
       return null;
     }
   }, [value, errorCorrectionLevel]);
+
+  // `image` wins over `logo`: the logo is an HTML node over the SVG, the image is part of it.
+  const withLogo = !image && hasNode(logo);
 
   const svgContent = useMemo(() => {
     if (!qrData) {
@@ -178,7 +210,7 @@ export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {
     }
 
     const { modules, size: matrixSize } = qrData;
-    const qz = quietZone!;
+    const qz = getQuietZone(quietZone);
     const totalModules = matrixSize + qz * 2;
     const cellSize = 1;
     const viewBoxSize = totalModules * cellSize;
@@ -186,7 +218,9 @@ export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {
     // Image side in modules, shared by the excavated area and the image so both stay centred
     const imageModules = matrixSize * imageSize!;
     const excavation =
-      image && imageExcavate ? getExcavationBounds(matrixSize, imageModules, imagePadding!) : null;
+      (image || withLogo) && imageExcavate
+        ? getExcavationBounds(matrixSize, imageModules, imagePadding!)
+        : null;
     const isExcavated = (index: number) =>
       excavation !== null && index >= excavation.start && index < excavation.end;
 
@@ -236,37 +270,42 @@ export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {
       };
     }
 
-    return { viewBoxSize, modulesPath, finders, imageElement };
+    return { viewBoxSize, modulesPath, finders, imageElement, logoFraction: imageModules / viewBoxSize };
   }, [
     qrData,
     quietZone,
     dotStyle,
     cornerStyle,
     image,
+    withLogo,
     imageSize,
     imageExcavate,
     imagePadding,
     imageRadius,
   ]);
 
+  // `attributes.svg` comes after the fixed attributes, so it can also set `aria-hidden` or
+  // override `role` and `aria-label`.
+  const ariaLabel = value ? `QR Code: ${value}` : 'QR Code';
+
   if (!svgContent) {
     return (
-      <Box {...getStyles('root')} {...others}>
-        <svg {...getStyles('svg')} />
+      <Box {...getStyles('root')} {...others} mod={[{ empty: true }, mod]}>
+        <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label={ariaLabel} {...getStyles('svg')} />
       </Box>
     );
   }
 
-  const { viewBoxSize, modulesPath, finders, imageElement } = svgContent;
+  const { viewBoxSize, modulesPath, finders, imageElement, logoFraction } = svgContent;
 
   return (
-    <Box {...getStyles('root')} {...others}>
+    <Box {...getStyles('root')} {...others} mod={[{ 'with-logo': withLogo }, mod]}>
       <svg
-        {...getStyles('svg')}
         viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
         xmlns="http://www.w3.org/2000/svg"
         role="img"
-        aria-label={`QR Code: ${value}`}
+        aria-label={ariaLabel}
+        {...getStyles('svg')}
       >
         <rect {...getStyles('background')} x="0" y="0" width={viewBoxSize} height={viewBoxSize} />
         {modulesPath && <path {...getStyles('modules')} d={modulesPath} fillRule="nonzero" />}
@@ -289,9 +328,29 @@ export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {
           />
         )}
       </svg>
+      {withLogo && (
+        <div
+          {...getStyles('logo', {
+            style: {
+              '--qr-code-logo-fraction': logoFraction,
+              '--qr-code-logo-radius': getLogoRadius(imageRadius),
+            } as React.CSSProperties,
+          })}
+        >
+          {logo}
+        </div>
+      )}
     </Box>
   );
 });
 
 QRCode.classes = classes;
+QRCode.varsResolver = varsResolver;
 QRCode.displayName = 'QRCode';
+
+export namespace QRCode {
+  export type Props = QRCodeProps;
+  export type StylesNames = QRCodeStylesNames;
+  export type Factory = QRCodeFactory;
+  export type CssVariables = QRCodeCssVariables;
+}

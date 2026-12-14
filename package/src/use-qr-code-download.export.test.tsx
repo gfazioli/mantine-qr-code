@@ -143,7 +143,8 @@ describe('exported fills (#60)', () => {
     finderPattern: { opacity: '0.8' },
   };
 
-  function stubComputedStyle() {
+  /** `everywhere` is merged into every element's computed style, after its own. */
+  function stubComputedStyle(everywhere: Partial<CSSStyleDeclaration> = {}) {
     jest.spyOn(window, 'getComputedStyle').mockImplementation((element: Element) => {
       const selector = Object.keys(COMPUTED).find((key) =>
         element.classList.contains(`mantine-QRCode-${key}`)
@@ -158,6 +159,7 @@ describe('exported fills (#60)', () => {
         clipPath: 'none',
         getPropertyValue: () => '',
         ...(selector ? COMPUTED[selector] : {}),
+        ...everywhere,
       } as unknown as CSSStyleDeclaration;
     });
   }
@@ -192,6 +194,16 @@ describe('exported fills (#60)', () => {
     for (const element of [svg, ...Array.from(svg.querySelectorAll('*'))]) {
       expect(element.hasAttribute('class')).toBe(false);
       expect(element.hasAttribute('style')).toBe(false);
+    }
+  });
+
+  it('exports a code hidden as a whole as visible', async () => {
+    render(<Harness />);
+    // `visibility` is inherited: a hidden ancestor makes every element compute `hidden`.
+    stubComputedStyle({ visibility: 'hidden' });
+    const svg = parseSvg(await api.getDataUrl({ format: 'svg' }));
+    for (const element of [svg, ...Array.from(svg.querySelectorAll('*'))]) {
+      expect(element.hasAttribute('visibility')).toBe(false);
     }
   });
 

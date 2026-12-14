@@ -25,7 +25,7 @@ import classes from './Demo.module.css';
 
 const VALUE = 'https://mantine.dev';
 // The code's side in modules: the matrix plus the default quiet zone of 1 on each side
-const SIDE = getQRCodeMatrix(VALUE, { errorCorrectionLevel: 'H' }).size + 2;
+const SIDE = getQRCodeMatrix(VALUE, { errorCorrectionLevel: 'H' }).size + 4;
 
 const FORMATS = [
   { value: 'svg', label: 'SVG' },
@@ -71,6 +71,7 @@ function Demo() {
           value={VALUE}
           size="xl"
           radius="sm"
+          quietZone={2}
           errorCorrectionLevel="H"
           image="${DEMO_IMAGE}"
           background={isTransparent ? 'transparent' : 'white'}
@@ -170,7 +171,7 @@ const cssCode = `
 
 const VALUE = 'https://mantine.dev';
 // The code's side in modules: the matrix plus the default quiet zone of 1 on each side
-const SIDE = getQRCodeMatrix(VALUE, { errorCorrectionLevel: 'H' }).size + 2;
+const SIDE = getQRCodeMatrix(VALUE, { errorCorrectionLevel: 'H' }).size + 4;
 
 const FORMATS = [
   { value: 'svg', label: 'SVG' },
@@ -216,6 +217,7 @@ function Demo() {
           value={VALUE}
           size="xl"
           radius="sm"
+          quietZone={2}
           errorCorrectionLevel="H"
           image={DEMO_IMAGE}
           background={isTransparent ? 'transparent' : 'white'}

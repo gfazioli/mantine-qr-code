@@ -21,7 +21,7 @@ const SURROGATES_REGEX = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g;
  * Firefox 119.
  */
 export function replaceLoneSurrogates(value: string): string {
-  return value.replace(SURROGATES_REGEX, (match) => (match.length === 2 ? match : '�'));
+  return value.replace(SURROGATES_REGEX, (match) => (match.length === 2 ? match : '\uFFFD'));
 }
 
 /**

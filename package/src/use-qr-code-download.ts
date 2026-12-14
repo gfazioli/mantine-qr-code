@@ -184,35 +184,61 @@ function setPaint(target: Element, property: 'fill' | 'stroke', paint: string, o
   }
 }
 
+/** Stroke details copied when they differ from the SVG initial value. */
+const STROKE_DETAILS = [
+  ['strokeWidth', 'stroke-width', '1px'],
+  ['strokeLinecap', 'stroke-linecap', 'butt'],
+  ['strokeLinejoin', 'stroke-linejoin', 'miter'],
+  ['strokeDasharray', 'stroke-dasharray', 'none'],
+] as const;
+
 /**
- * Copy what the browser renders onto the clone, as presentation attributes: the file has no
- * stylesheet, so fills set by the CSS module, `classNames` or `styles` (theme variables
- * included) would otherwise be lost. Returns false when the browser computed no fill at all.
+ * Copy what the browser renders onto the clone: the file has no stylesheet, so what the CSS
+ * module, `classNames` or `styles` set (theme variables included) would otherwise be lost. Paint
+ * becomes presentation attributes, a CSS filter the only `style` left, and a hidden element is
+ * reported so the caller drops it. Hashed classes and inline styles mean nothing outside the page.
+ * Returns whether the browser computed a fill for a shape, and whether the element is hidden.
  */
-function inlineComputedPaint(source: Element, target: Element): boolean {
+function inlineComputedStyle(
+  source: Element,
+  target: Element
+): { painted: boolean; hidden: boolean } {
   const computed = getComputedStyle(source);
   const tag = source.tagName.toLowerCase();
+  target.removeAttribute('class');
+  target.removeAttribute('style');
 
+  if (computed.display === 'none') {
+    return { painted: true, hidden: true };
+  }
+  if (computed.visibility === 'hidden') {
+    target.setAttribute('visibility', 'hidden');
+  }
   if (computed.opacity && computed.opacity !== '1') {
     target.setAttribute('opacity', computed.opacity);
   }
-
-  if (tag !== 'rect' && tag !== 'path') {
-    return true;
+  if (computed.filter && computed.filter !== 'none') {
+    target.setAttribute('style', `filter: ${computed.filter}`);
   }
 
+  if (tag !== 'rect' && tag !== 'path') {
+    return { painted: true, hidden: false };
+  }
   if (!computed.fill) {
-    return false;
+    return { painted: false, hidden: false };
   }
   setPaint(target, 'fill', computed.fill, computed.fillOpacity);
 
   if (computed.stroke && computed.stroke !== 'none') {
     setPaint(target, 'stroke', computed.stroke, computed.strokeOpacity);
-    if (computed.strokeWidth && computed.strokeWidth !== '1px') {
-      target.setAttribute('stroke-width', computed.strokeWidth);
+    for (const [property, attribute, initial] of STROKE_DETAILS) {
+      const value = computed[property];
+      if (value && value !== initial) {
+        target.setAttribute(attribute, value);
+      }
     }
   }
-  return true;
+  return { painted: true, hidden: false };
 }
 
 async function serializeSvg(
@@ -233,7 +259,11 @@ async function serializeSvg(
   const targets = [clone, ...Array.from(clone.querySelectorAll('*'))];
   let computedAll = true;
   sources.forEach((source, index) => {
-    computedAll = inlineComputedPaint(source, targets[index]) && computedAll;
+    const { painted, hidden } = inlineComputedStyle(source, targets[index]);
+    computedAll = painted && computedAll;
+    if (hidden && index > 0) {
+      targets[index].remove();
+    }
   });
 
   if (!computedAll) {
@@ -244,12 +274,6 @@ async function serializeSvg(
     clone.querySelector('rect')?.setAttribute('fill', bgColor);
     clone.querySelectorAll('path').forEach((path) => path.setAttribute('fill', fgColor));
   }
-
-  // Hashed classes and inline styles mean nothing outside the page.
-  targets.forEach((target) => {
-    target.removeAttribute('class');
-    target.removeAttribute('style');
-  });
 
   if (size !== undefined) {
     clone.setAttribute('width', String(size));

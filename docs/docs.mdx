@@ -282,7 +282,7 @@ Add a logo or image at the center of the QR code. It is drawn inside the SVG, so
 
 ## Logo
 
-`logo` takes any React node, such as an SVG component, an icon, an `Avatar` or a `ThemeIcon`, and centers it over the code with the geometry of `image`: `imageSize`, `imagePadding`, `imageExcavate` and `imageRadius` apply to it the same way. It is an HTML element after the SVG, with the `logo` selector, so it is not part of exports: use `image` for a logo that must appear in downloaded files. When both are set, `image` is rendered and `logo` is ignored.
+`logo` takes any React node, such as an SVG component, an icon, an `Avatar` or a `ThemeIcon`, and centers it over the code with the geometry of `image`: `imageSize`, `imagePadding`, `imageExcavate` and `imageRadius` apply to it the same way. A direct `img` or `svg` child fills the box; a component with a size of its own, such as `ThemeIcon` or `Avatar`, takes `size="100%"`. The box ignores the pointer (`pointer-events: none`), so a link inside it cannot be clicked. It is an HTML element after the SVG, with the `logo` selector, so it is not part of exports: use `image` for a logo that must appear in downloaded files. When both are set, `image` is rendered and `logo` is ignored.
 
 <Demo data={demos.logo} />
 
@@ -296,7 +296,7 @@ Use the `useQRCodeDownload` hook to download the QR code as SVG, PNG, JPEG or We
 - `copy()` writes a PNG to the clipboard, at the same `size` or `scale`. It needs a secure context (HTTPS) and a browser with the Clipboard API, and its promise rejects when either is missing or the write is denied;
 - `getDataUrl()` returns the image as a data URL instead of downloading it.
 
-Exports write the fills the browser renders as plain colors: a fill set with `classNames` or `styles`, a theme variable or a `light-dark()` color all reach the file, in the colors of the current color scheme, and the exported SVG has no `class` or `style` attribute. An image overlay is fetched and embedded in the export, so it must come from the same origin or a server that allows cross-origin requests (CORS), or be passed as a data URL. When it cannot be fetched, PNG, JPEG and WebP leave the image out and SVG keeps its URL. A `logo` node is not part of exports. With `background="transparent"`, PNG, WebP and SVG stay transparent, while JPEG, which has no transparency, gets a white background:
+Exports write what the browser renders: fills and strokes as plain colors, so a fill set with `classNames` or `styles`, a theme variable or a `light-dark()` color all reach the file, in the colors of the current color scheme; opacity; a CSS `filter`; and elements hidden with `display: none` are left out. Other CSS, such as a `transform` or a blend mode, does not travel. The exported SVG has no `class` attribute, and a `style` attribute only where a filter needs it. An image overlay is fetched and embedded in the export, so it must come from the same origin or a server that allows cross-origin requests (CORS), or be passed as a data URL. When it cannot be fetched, PNG, JPEG and WebP leave the image out and SVG keeps its URL. A `logo` node is not part of exports. With `background="transparent"`, PNG, WebP and SVG stay transparent, while JPEG, which has no transparency, gets a white background:
 
 <Demo data={demos.download} />
 

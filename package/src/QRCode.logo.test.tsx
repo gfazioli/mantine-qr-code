@@ -86,7 +86,7 @@ describe('QRCode logo (#43)', () => {
   });
 
   it('renders no logo without a node, or for an empty code', () => {
-    for (const logo of [null, false, undefined, '']) {
+    for (const logo of [null, false, true, undefined, '', [], [null, '']]) {
       const { container } = render(<QRCode value="test" logo={logo} />);
       expect(getLogo(container)).toBeNull();
     }

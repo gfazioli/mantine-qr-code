@@ -43,7 +43,11 @@ export default {
       minimize: true,
     }),
     banner((chunk) => {
-      if (chunk.fileName !== 'index.js' && chunk.fileName !== 'index.mjs') {
+      // The entry re-exports, and the encoder has no React in it: without the directive,
+      // getQRCodeMatrix can also run in a React Server Component.
+      const isServerSafe =
+        /^index\.m?js$/.test(chunk.fileName) || /^lib\/qr-encoder\.[cm]?js$/.test(chunk.fileName);
+      if (!isServerSafe) {
         return "'use client';\n";
       }
 

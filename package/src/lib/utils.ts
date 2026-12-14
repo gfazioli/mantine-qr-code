@@ -45,3 +45,30 @@ export function getImageClipRadius(
 
   return `calc(${radius} * ${imageModuleSize / IMAGE_RADIUS_REFERENCE_SIDE})`;
 }
+
+/**
+ * The `border-radius` of the `logo` box, with the meaning `imageRadius` has for `image`: a radius
+ * laid out on a 64px square and scaled with the logo, so `md` (8px) gives 12.5% of its side and
+ * `xl` (32px) a circle, at any size. `tan(atan2(R, 64px))` is the unitless ratio of `R` to 64px.
+ * A percentage is already relative to the logo's box and stays as it is. `undefined` without a
+ * radius: the corners stay square.
+ */
+export function getLogoRadius(
+  imageRadius: MantineRadius | (string & {}) | number | undefined
+): string | undefined {
+  const radius = imageRadius === undefined ? undefined : getRadius(imageRadius);
+  if (!radius) {
+    return undefined;
+  }
+
+  if (radius.includes('%')) {
+    return radius;
+  }
+
+  return `calc(tan(atan2(${radius}, ${IMAGE_RADIUS_REFERENCE_SIDE}px)) * 100%)`;
+}
+
+/** A quiet zone the code can draw: non-negative, and the default (1) when not finite. */
+export function getQuietZone(quietZone: number | undefined): number {
+  return quietZone !== undefined && Number.isFinite(quietZone) ? Math.max(0, quietZone) : 1;
+}

@@ -1,0 +1,8 @@
+.configurator [data-centered][data-with-padding] {
+  align-items: flex-start;
+}
+
+.configurator [data-centered][data-with-padding] > div {
+  position: sticky;
+  top: calc(var(--app-shell-header-height) + var(--mantine-spacing-md));
+}

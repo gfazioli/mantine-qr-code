@@ -27,13 +27,15 @@ export function Shell({ children }: ShellProps) {
   const { toggleColorScheme } = useMantineColorScheme();
   useHotkeys([['mod + J', toggleColorScheme]]);
 
-  // get the package name
-  const packageName = PACKAGE_DATA.packageName
-    .replace('@gfazioli/', '')
-    .replaceAll('-', ' ')
-    .split(' ')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
+  // the display name, or the title-cased package name
+  const packageName =
+    PACKAGE_DATA.displayName ??
+    PACKAGE_DATA.packageName
+      .replace('@gfazioli/', '')
+      .replaceAll('-', ' ')
+      .split(' ')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
 
   return (
     <AppShell header={{ height: 60 }}>

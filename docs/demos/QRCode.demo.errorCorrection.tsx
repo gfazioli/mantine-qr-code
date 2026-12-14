@@ -8,10 +8,10 @@ import { QRCode } from '@gfazioli/mantine-qr-code';
 
 function Demo() {
   return (
-    <Group>
+    <Group justify="center">
       {(['L', 'M', 'Q', 'H'] as const).map((level) => (
         <Stack key={level} align="center" gap="xs">
-          <QRCode value="https://mantine.dev" errorCorrectionLevel={level} size="lg" />
+          <QRCode value="https://mantine.dev" errorCorrectionLevel={level} size="sm" quietZone={2} />
           <Text size="xs">{level} ({level === 'L' ? '7%' : level === 'M' ? '15%' : level === 'Q' ? '25%' : '30%'})</Text>
         </Stack>
       ))}
@@ -23,10 +23,15 @@ function Demo() {
 export const errorCorrection: MantineDemo = {
   type: 'code',
   component: () => (
-    <Group>
+    <Group justify="center">
       {(['L', 'M', 'Q', 'H'] as const).map((level) => (
         <Stack key={level} align="center" gap="xs">
-          <QRCode value="https://mantine.dev" errorCorrectionLevel={level} size="lg" />
+          <QRCode
+            value="https://mantine.dev"
+            errorCorrectionLevel={level}
+            size="sm"
+            quietZone={2}
+          />
           <Text size="xs">
             {level} ({level === 'L' ? '7%' : level === 'M' ? '15%' : level === 'Q' ? '25%' : '30%'})
           </Text>
@@ -35,5 +40,6 @@ export const errorCorrection: MantineDemo = {
     </Group>
   ),
   code,
+  centered: true,
   defaultExpanded: false,
 };

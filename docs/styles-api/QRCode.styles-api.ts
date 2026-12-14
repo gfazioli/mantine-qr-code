@@ -11,6 +11,7 @@ export const QRCodeStylesApi: StylesApiData<QRCodeFactory> = {
     finderOuter: 'Outer ring path of finder pattern',
     finderInner: 'Inner square path of finder pattern',
     image: 'Center image overlay element',
+    logo: 'Center logo element, an HTML box after the SVG that holds the logo node',
   },
 
   vars: {
@@ -22,5 +23,16 @@ export const QRCodeStylesApi: StylesApiData<QRCodeFactory> = {
     },
   },
 
-  modifiers: [],
+  modifiers: [
+    {
+      modifier: 'data-empty',
+      selector: 'root',
+      condition: 'There is no code to draw: an empty value, or a value too long for a QR code',
+    },
+    {
+      modifier: 'data-with-logo',
+      selector: 'root',
+      condition: 'A logo node is rendered (logo set, image not set)',
+    },
+  ],
 };

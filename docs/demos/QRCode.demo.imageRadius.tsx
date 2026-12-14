@@ -11,14 +11,16 @@ import { QRCode } from '@gfazioli/mantine-qr-code';
 
 function Demo() {
   return (
-    <Group>
+    <Group justify="center">
       {['xs', 'md', 'lg', 'xl'].map((radius) => (
         <Stack key={radius} align="center" gap="xs">
           <QRCode
             value="https://mantine.dev"
-            size="lg"
+            size="sm"
+            quietZone={2}
             image="${DEMO_IMAGE}"
             errorCorrectionLevel="H"
+            imageSize={0.3}
             imageRadius={radius}
           />
           <Text size="xs">{radius}</Text>
@@ -32,14 +34,16 @@ function Demo() {
 export const imageRadius: MantineDemo = {
   type: 'code',
   component: () => (
-    <Group>
+    <Group justify="center">
       {RADII.map((radius) => (
         <Stack key={radius} align="center" gap="xs">
           <QRCode
             value="https://mantine.dev"
-            size="lg"
+            size="sm"
+            quietZone={2}
             image={DEMO_IMAGE}
             errorCorrectionLevel="H"
+            imageSize={0.3}
             imageRadius={radius}
           />
           <Text size="xs">{radius}</Text>
@@ -48,5 +52,6 @@ export const imageRadius: MantineDemo = {
     </Group>
   ),
   code,
+  centered: true,
   defaultExpanded: false,
 };

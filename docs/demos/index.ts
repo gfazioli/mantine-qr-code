@@ -1,11 +1,17 @@
 export { colors } from './QRCode.demo.colors';
 export { configurator } from './QRCode.demo.configurator';
 export { cornerStyles } from './QRCode.demo.cornerStyles';
+export { darkScheme, darkSchemeDimmed } from './QRCode.demo.darkScheme';
 export { dotStyles } from './QRCode.demo.dotStyles';
 export { download } from './QRCode.demo.download';
+export { encoder } from './QRCode.demo.encoder';
 export { errorCorrection } from './QRCode.demo.errorCorrection';
+export { gallery } from './QRCode.demo.gallery';
 export { imageRadius } from './QRCode.demo.imageRadius';
+export { logo } from './QRCode.demo.logo';
+export { sizes } from './QRCode.demo.sizes';
 export { stylesApi } from './QRCode.demo.stylesApi';
+export { twoTone } from './QRCode.demo.twoTone';
 export { usage } from './QRCode.demo.usage';
 export { useCases } from './QRCode.demo.useCases';
 export { withImage } from './QRCode.demo.withImage';

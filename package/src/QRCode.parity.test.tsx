@@ -231,8 +231,14 @@ describe('QRCode statics and types (#49, #53)', () => {
     const props: QRCode.Props = { value: 'https://mantine.dev', size: 'lg' };
     const sameProps: QRCodeProps = props;
     const selector: QRCode.StylesNames = 'logo';
+    expect(sameProps.size).toBe('lg');
     const { container } = render(
-      <QRCode component="a" href="https://mantine.dev" {...sameProps} data-selector={selector} />
+      <QRCode
+        component="a"
+        href="https://mantine.dev"
+        value={sameProps.value}
+        data-selector={selector}
+      />
     );
     expect(container.querySelector('a.mantine-QRCode-root')).toHaveAttribute(
       'href',

@@ -130,8 +130,9 @@ const varsResolver = createVarsResolver<QRCodeFactory>((theme, props) => {
   };
 });
 
+// `true`, `false`, `null`, `''` and `[]` render nothing, so they are no logo.
 function hasNode(node: React.ReactNode): boolean {
-  return node !== undefined && node !== null && node !== false && node !== '';
+  return React.Children.toArray(node).some((child) => child !== '');
 }
 
 export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {

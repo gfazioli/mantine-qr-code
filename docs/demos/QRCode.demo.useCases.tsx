@@ -32,7 +32,9 @@ function Demo() {
       </Stack>
       <Stack align="center" gap="xs">
         <QRCode
-          value="BEGIN:VCARD\\nVERSION:3.0\\nFN:John Doe\\nTEL:+1234567890\\nEMAIL:john@example.com\\nEND:VCARD"
+          value={
+            'BEGIN:VCARD\\nVERSION:3.0\\nFN:John Doe\\nTEL:+1234567890\\nEMAIL:john@example.com\\nEND:VCARD'
+          }
           size="lg"
           quietZone={2}
           color="teal.9"

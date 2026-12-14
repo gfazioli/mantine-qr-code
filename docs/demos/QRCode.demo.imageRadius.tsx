@@ -3,8 +3,6 @@ import { Group, Stack, Text } from '@mantine/core';
 import { MantineDemo } from '@mantinex/demo';
 import { DEMO_IMAGE } from './demo-image';
 
-const RADII = ['xs', 'md', 'lg', 'xl'] as const;
-
 const code = `
 import { Group, Stack, Text } from '@mantine/core';
 import { QRCode } from '@gfazioli/mantine-qr-code';
@@ -35,7 +33,7 @@ export const imageRadius: MantineDemo = {
   type: 'code',
   component: () => (
     <Group justify="center">
-      {RADII.map((radius) => (
+      {['xs', 'md', 'lg', 'xl'].map((radius) => (
         <Stack key={radius} align="center" gap="xs">
           <QRCode
             value="https://mantine.dev"

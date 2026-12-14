@@ -195,6 +195,43 @@ describe('exported fills (#60)', () => {
     }
   });
 
+  it('keeps a filter, stroke details and visibility, and drops hidden elements', async () => {
+    COMPUTED.modules = {
+      fill: 'rgb(31, 31, 31)',
+      stroke: 'rgb(0, 0, 0)',
+      strokeLinejoin: 'round',
+      strokeDasharray: '1px, 2px',
+    };
+    COMPUTED.background = { fill: 'rgb(255, 255, 255)', filter: 'grayscale(1)' };
+    COMPUTED.finderInner = { display: 'none' };
+    COMPUTED.finderOuter = { visibility: 'hidden' };
+    try {
+      render(<Harness />);
+      stubComputedStyle();
+      const svg = parseSvg(await api.getDataUrl({ format: 'svg' }));
+
+      expect(svg.querySelector('rect')?.getAttribute('style')).toBe('filter: grayscale(1)');
+      const [modules] = Array.from(svg.querySelectorAll('svg > path'));
+      expect(modules.getAttribute('stroke-linejoin')).toBe('round');
+      expect(modules.getAttribute('stroke-dasharray')).toBe('1px, 2px');
+      expect(modules.hasAttribute('stroke-linecap')).toBe(false);
+      for (const group of Array.from(svg.querySelectorAll('g'))) {
+        const paths = Array.from(group.querySelectorAll('path'));
+        expect(paths).toHaveLength(1);
+        expect(paths[0].getAttribute('visibility')).toBe('hidden');
+      }
+    } finally {
+      COMPUTED.modules = { fill: 'rgb(31, 31, 31)' };
+      COMPUTED.background = { fill: 'rgba(0, 0, 0, 0)' };
+      COMPUTED.finderInner = {
+        fill: 'rgb(25, 113, 194)',
+        stroke: 'url("#ring")',
+        strokeWidth: '0.5px',
+      };
+      COMPUTED.finderOuter = { fill: 'rgba(10, 20, 30, 0.5)', fillOpacity: '0.5' };
+    }
+  });
+
   it('falls back to the code colors where nothing was computed', async () => {
     render(<Harness />);
     const svg = parseSvg(await api.getDataUrl({ format: 'svg' }));

@@ -8,18 +8,25 @@ import { QRCode } from '@gfazioli/mantine-qr-code';
 
 function Demo() {
   return (
-    <Group>
+    <Group justify="center">
       <Stack align="center" gap="xs">
-        <QRCode value="https://mantine.dev" size="lg" dotStyle="rounded" cornerStyle="rounded" />
+        <QRCode
+          value="https://mantine.dev"
+          size="lg"
+          quietZone={2}
+          dotStyle="rounded"
+          cornerStyle="rounded"
+        />
         <Text size="xs">URL</Text>
       </Stack>
       <Stack align="center" gap="xs">
         <QRCode
           value="WIFI:T:WPA;S:MyNetwork;P:MyPassword;;"
           size="lg"
+          quietZone={2}
           dotStyle="dots"
           cornerStyle="dots"
-          color="blue"
+          color="blue.9"
         />
         <Text size="xs">WiFi</Text>
       </Stack>
@@ -27,7 +34,8 @@ function Demo() {
         <QRCode
           value="BEGIN:VCARD\\nVERSION:3.0\\nFN:John Doe\\nTEL:+1234567890\\nEMAIL:john@example.com\\nEND:VCARD"
           size="lg"
-          color="teal"
+          quietZone={2}
+          color="teal.9"
           errorCorrectionLevel="H"
         />
         <Text size="xs">vCard</Text>
@@ -40,18 +48,25 @@ function Demo() {
 export const useCases: MantineDemo = {
   type: 'code',
   component: () => (
-    <Group>
+    <Group justify="center">
       <Stack align="center" gap="xs">
-        <QRCode value="https://mantine.dev" size="lg" dotStyle="rounded" cornerStyle="rounded" />
+        <QRCode
+          value="https://mantine.dev"
+          size="lg"
+          quietZone={2}
+          dotStyle="rounded"
+          cornerStyle="rounded"
+        />
         <Text size="xs">URL</Text>
       </Stack>
       <Stack align="center" gap="xs">
         <QRCode
           value="WIFI:T:WPA;S:MyNetwork;P:MyPassword;;"
           size="lg"
+          quietZone={2}
           dotStyle="dots"
           cornerStyle="dots"
-          color="blue"
+          color="blue.9"
         />
         <Text size="xs">WiFi</Text>
       </Stack>
@@ -61,7 +76,8 @@ export const useCases: MantineDemo = {
             'BEGIN:VCARD\nVERSION:3.0\nFN:John Doe\nTEL:+1234567890\nEMAIL:john@example.com\nEND:VCARD'
           }
           size="lg"
-          color="teal"
+          quietZone={2}
+          color="teal.9"
           errorCorrectionLevel="H"
         />
         <Text size="xs">vCard</Text>
@@ -69,5 +85,6 @@ export const useCases: MantineDemo = {
     </Group>
   ),
   code,
+  centered: true,
   defaultExpanded: false,
 };

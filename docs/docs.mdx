@@ -2,6 +2,7 @@ import { Table, Text } from '@mantine/core';
 import { IconCheck, IconX } from '@tabler/icons-react';
 import { InstallScript } from './components/InstallScript/InstallScript';
 import * as demos from './demos';
+import configuratorClasses from './demos/QRCode.demo.configurator.module.css';
 
 ## Installation
 
@@ -59,12 +60,12 @@ export const Cap = ({ title, note }) => (
       <Table.Td ta="center"><No /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Logo cut out on the module grid" note="The image is drawn inside the SVG and imageExcavate (on by default) removes the whole modules behind it, plus imagePadding modules of clearance; imageSize (0.2 of the code, quiet zone excluded) and imageRadius size and round it — core keeps every module and covers them with a box in the code's background color, a quarter of the root's side (quiet zone included) with 4px padding and a small radius, so the modules at its edge can be cut mid-way; resized through the Styles API" /></Table.Td>
+      <Table.Td><Cap title="Logo cut out on the module grid" note="imageExcavate (on by default) removes the whole modules behind the image or the logo, plus imagePadding modules of clearance; imageSize (0.2 of the code, quiet zone excluded) and imageRadius size and round it — core keeps every module and covers them with a box in the code's background color, a quarter of the root's side (quiet zone included) with 4px padding and a small radius, so the modules at its edge can be cut mid-way; resized through the Styles API" /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><No /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Download and export" note="useQRCodeDownload saves the code as SVG, or as PNG, JPEG or WebP at a chosen scale (4 pixels per module by default), or returns it as a data URL, with the image embedded when its server allows it (CORS) — core has no export" /></Table.Td>
+      <Table.Td><Cap title="Download, export and copy" note="useQRCodeDownload saves the code as SVG, PNG, JPEG or WebP at a size in pixels (or 4 pixels per module by default), copies it to the clipboard as a PNG, or returns it as a data URL; exports keep the fills set through the Styles API and embed the image when its server allows it (CORS) — core has no export" /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><No /></Table.Td>
     </Table.Tr>
@@ -75,6 +76,11 @@ export const Cap = ({ title, note }) => (
     </Table.Tr>
     <Table.Tr>
       <Table.Td><Cap title="Compact codes for mixed content" note="A value that mixes text, capitals and runs of digits is split into byte, alphanumeric and numeric segments, so it can fit a smaller code: a 64-character order URL ending in 32 digits is 33 modules a side here and 37 in core at level M — core encodes the whole value in one mode" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="A theme entry of its own" note="theme.components.GfQRCode and the static classes mantine-GfQRCode-* reach this component alone — theme.components.QRCode and mantine-QRCode-* reach both, so core has no entry of its own when both are used" /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><No /></Table.Td>
     </Table.Tr>
@@ -94,7 +100,7 @@ export const Cap = ({ title, note }) => (
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Quiet zone" note="quietZone here, 1 module by default — margin in core, 4 modules (the minimum in the QR specification) by default" /></Table.Td>
+      <Table.Td><Cap title="Quiet zone" note="quietZone here, a non-negative number of modules, 1 by default — margin in core, 4 modules (the minimum in the QR specification) by default" /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
@@ -109,12 +115,17 @@ export const Cap = ({ title, note }) => (
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Logo in the center" note="image here, the URL of an image drawn inside the SVG — logo in core, a React node in a box over the SVG. Both recommend errorCorrectionLevel=&quot;H&quot; with a logo" /></Table.Td>
+      <Table.Td><Cap title="Logo in the center" note="Both: logo takes any React node, an icon, an Avatar or another element, in a box over the SVG. Here image also takes the URL of an image drawn inside the SVG, which exports keep. Both recommend errorCorrectionLevel=&quot;H&quot; with a logo" /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Styles API" note="Both: root and svg, with classNames, styles, vars and unstyled, and the static classes mantine-QRCode-root and mantine-QRCode-svg. Six more selectors here (see above), logo in core" /></Table.Td>
+      <Table.Td><Cap title="Styles API" note="Both: root, svg and logo, with classNames, styles, vars, attributes and unstyled, and the static classes mantine-QRCode-*. Six more selectors here (see above)" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="attributes prop" note="The Styles API attributes prop sets attributes on inner elements in both, e.g. aria-hidden on the SVG of a decorative code" /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
@@ -124,28 +135,28 @@ export const Cap = ({ title, note }) => (
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Accessible SVG" note="Both render the SVG with role=&quot;img&quot; and a label: &quot;QR Code:&quot; and the value here, the value in core" /></Table.Td>
+      <Table.Td><Cap title="Accessible SVG" note="Both render the SVG with role=&quot;img&quot; and a label, also when there is no code to draw: &quot;QR Code:&quot; and the value here, the value in core" /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Any React node as the logo" note="logo takes an icon, an Avatar or any other element — image here takes the URL of an image" /></Table.Td>
-      <Table.Td ta="center"><No /></Table.Td>
+      <Table.Td><Cap title="Custom accessible name" note="A name of your own for the SVG, e.g. for a Wi-Fi code whose value holds a password: attributes.svg sets aria-label here — in core the aria-label and aria-labelledby props name the SVG, while here they go to the root until the next major" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Custom accessible name" note="aria-label and aria-labelledby name the SVG, which is named after the value by default — here the SVG label is always &quot;QR Code:&quot; and the value, and an aria-label prop goes to the root element" /></Table.Td>
-      <Table.Td ta="center"><No /></Table.Td>
+      <Table.Td><Cap title="Encoder function" note="getQRCodeMatrix here, encodeQR in core: the module matrix as { matrix, size } for a renderer of your own (canvas, gradients), and a RangeError when the value is too long, so it can validate input. Here it keeps the mixed-mode segmentation and has no 'use client' directive" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="attributes prop" note="The Styles API attributes prop sets attributes on inner elements, e.g. aria-hidden on the SVG of a decorative code — here the prop is accepted but not applied: it ends up on the root as a stray HTML attribute" /></Table.Td>
-      <Table.Td ta="center"><No /></Table.Td>
+      <Table.Td><Cap title="Text with an emoji cut in half" note="A lone UTF-16 surrogate, e.g. left by slicing a string in the middle of an emoji, is replaced with U+FFFD and the code renders, in both" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
     <Table.Tr>
-      <Table.Td><Cap title="Encoder function" note="encodeQR returns the module matrix for a renderer of your own (canvas, gradients) and throws a RangeError when the value is too long, so it can validate input — the encoder here is internal" /></Table.Td>
-      <Table.Td ta="center"><No /></Table.Td>
+      <Table.Td><Cap title="Props type" note="QRCodeProps and the QRCode.Props namespace type every prop, in both" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
     <Table.Tr>
@@ -153,20 +164,10 @@ export const Cap = ({ title, note }) => (
       <Table.Td ta="center"><No /></Table.Td>
       <Table.Td ta="center"><Yes /></Table.Td>
     </Table.Tr>
-    <Table.Tr>
-      <Table.Td><Cap title="Text with an emoji cut in half" note="A lone UTF-16 surrogate, e.g. left by slicing a string in the middle of an emoji, is replaced with U+FFFD and the code renders — here the code renders empty" /></Table.Td>
-      <Table.Td ta="center"><No /></Table.Td>
-      <Table.Td ta="center"><Yes /></Table.Td>
-    </Table.Tr>
-    <Table.Tr>
-      <Table.Td><Cap title="Props type" note="QRCodeProps and the QRCode.Props namespace type every prop — here QRCodeBaseProps types the component's own props, and the full set is QRCodeFactory['props']" /></Table.Td>
-      <Table.Td ta="center"><No /></Table.Td>
-      <Table.Td ta="center"><Yes /></Table.Td>
-    </Table.Tr>
   </Table.Tbody>
 </Table>
 
-**When to use which.** Reach for the core `QRCode` for a plain square code, a logo that is any React element, or a renderer of your own built on `encodeQR`, with nothing extra to install. Reach for `QRCode` when the code is part of the design — rounded or dotted modules and corners, a color for each part, a logo cleared from the modules — when users download it as an image, or when the app runs a Mantine 9 version older than 9.9.
+**When to use which.** Reach for the core `QRCode` for a plain square code with nothing extra to install, on Mantine 9.9 or later. Reach for `QRCode` when the code is part of the design — rounded or dotted modules and corners, a color for each part, a logo cleared from the modules — when users download or copy it as an image, or when the app runs a Mantine 9 version older than 9.9.
 
 **Using both in one app.** The two components share the name `QRCode`, so import this one under another name:
 
@@ -175,23 +176,68 @@ import { QRCode } from '@mantine/core';
 import { QRCode as GfQRCode } from '@gfazioli/mantine-qr-code';
 ```
 
-They also read the same theme entry: the `defaultProps`, `classNames`, `styles` and `vars` of `theme.components.QRCode` reach both. A default prop that only one of them knows is rendered by the other as an HTML attribute on its root — core's `margin` and `logo` here, and in core this package's `dotStyle`, `cornerStyle`, `quietZone`, `background`, `radius`, `image` and the other `image*` props, with a React unknown-prop warning for the camelCase ones — and a size preset such as `lg` is not a valid size for core. Keep that entry to the props both share, such as `color` and `errorCorrectionLevel`, and give this package its own defaults in a small wrapper, such as `const AppQRCode = (props) => <GfQRCode dotStyle="dots" {...props} />`. The static classes `.mantine-QRCode-root` and `.mantine-QRCode-svg` match both components too; the CSS variables do not clash (`--qr-code-*` here, `--qr-*` in core).
+`theme.components.QRCode` reaches both: its `defaultProps`, `classNames`, `styles` and `vars` apply to each, and a default prop that only one of them knows is rendered by the other as an HTML attribute on its root (core's `margin` here; in core this package's `dotStyle`, `cornerStyle`, `quietZone`, `background`, `radius`, `image` and the other `image*` props, with a React unknown-prop warning for the camelCase ones). Keep that entry to the props both share, such as `color` and `errorCorrectionLevel`, and give this package its own under `theme.components.GfQRCode`, which only this component reads, after the shared entry:
+
+```tsx
+import { createTheme } from '@mantine/core';
+
+const theme = createTheme({
+  components: {
+    // Both QR codes
+    QRCode: { defaultProps: { errorCorrectionLevel: 'Q' } },
+    // This one only, and it wins over the shared entry
+    GfQRCode: { defaultProps: { dotStyle: 'dots', cornerStyle: 'dots' } },
+  },
+});
+```
+
+The static classes follow the same split: `.mantine-QRCode-root` and `.mantine-QRCode-svg` match both components, `.mantine-GfQRCode-*` only this one. The CSS variables do not clash (`--qr-code-*` here, `--qr-*` in core).
 
 ## Usage
 
 <Demo data={demos.usage} />
 
+## Sizes
+
+`size` takes a preset from `xs` to `xl` (80, 120, 160, 200 and 256px; `md` by default), a number in pixels or any CSS value, such as `clamp(120px, 36vw, 160px)` for a code that shrinks on small screens:
+
+<Demo data={demos.sizes} />
+
 ## Configurator
 
 Explore all available props and see the component in action:
 
-<Demo data={demos.configurator} />
+<div className={configuratorClasses.configurator}>
+  <Demo data={demos.configurator} />
+</div>
 
 ## Colors
 
-The QRCode component supports all Mantine theme colors. Use the `color` and `background` props to customize:
+`color` and `background` take a theme color, with or without a shade, or any CSS color. Keep a high contrast between `color` and `background`, with dark modules on a light background. A theme key without a shade, such as `red`, resolves to a different shade in each color scheme: write a shade, such as `red.9`, for a fixed color.
 
 <Demo data={demos.colors} />
+
+## Quiet zone
+
+The quiet zone is the light margin around the code, in modules: `quietZone` takes a non-negative number, whole or fractional, `1` by default. The QR specification asks for a quiet zone of 4 modules. The default, 1, relies on a light page around the code: use `quietZone={4}` on dark or busy surfaces and for print. A negative value renders like `0`, and a value that is not a finite number like the default.
+
+## Dark color scheme
+
+The code is a light tile in both color schemes on purpose: most scanners expect dark modules on a light background. On a dark surface the tile is the only light margin around the code, so give it `quietZone={4}`, the minimum in the QR specification, and if you like a `radius`:
+
+<Demo data={demos.darkScheme} />
+
+A white tile can glare on a dark page. `color` and `background` pass any CSS color through, `light-dark()` included, so the tile can dim with the scheme while the modules stay dark:
+
+<Demo data={demos.darkSchemeDimmed} />
+
+`color="bright"` with `background="transparent"` follows the scheme too, but in the dark scheme it draws light modules on a dark background, which not every scanner reads. Exports read the colors at the moment of the call, so a scheme-aware code exports in the colors of the current scheme.
+
+## Gallery
+
+Dot and corner styles, colors, a radius and an image combine. Six looks, each still a code that scans:
+
+<Demo data={demos.gallery} />
 
 ## Dot styles
 
@@ -211,9 +257,19 @@ QR codes support four error correction levels. Higher levels allow more damage t
 
 <Demo data={demos.errorCorrection} />
 
+## Capacity
+
+For text stored as bytes, a code holds up to 2,953 bytes at `L`, 2,331 at `M`, 1,663 at `Q` and 1,273 at `H`, and a character outside ASCII takes 2 to 4 bytes. Digits and capitals alone fit more, and a value that mixes them with text is split into segments (see Compact codes in the comparison above). A longer value renders an empty code: the root gets `data-empty`, and the SVG keeps `role="img"` and its name. To check a value before rendering it, use `getQRCodeMatrix`, below.
+
+## Encoder and validation
+
+`getQRCodeMatrix(value, { errorCorrectionLevel })` returns the matrix the component draws, `{ matrix, size }`: rows of booleans, `true` for a dark module, quiet zone excluded. It has the same shape as core's `encodeQR`, so code moves either way, and it applies the component's own input clean-up, so a value gives the same code here as in the component. Use it to draw the code yourself (canvas, gradients, animation) or to validate input: it throws a `RangeError` when the value does not fit at the given level, and an `Error` for an empty string, which core's `encodeQR` encodes as a version 1 code instead. The encoder has no `'use client'` directive, so server code can call it too.
+
+<Demo data={demos.encoder} />
+
 ## Image overlay
 
-Add a logo or image at the center of the QR code. Use `errorCorrectionLevel="H"` for best results when overlaying images:
+Add a logo or image at the center of the QR code. It is drawn inside the SVG, so exports keep it. Use `errorCorrectionLevel="H"` for best results when overlaying images:
 
 <Demo data={demos.withImage} />
 
@@ -224,23 +280,58 @@ Add a logo or image at the center of the QR code. Use `errorCorrectionLevel="H"`
 
 <Demo data={demos.imageRadius} />
 
+## Logo
+
+`logo` takes any React node, such as an SVG component, an icon, an `Avatar` or a `ThemeIcon`, and centers it over the code with the geometry of `image`: `imageSize`, `imagePadding`, `imageExcavate` and `imageRadius` apply to it the same way. It is an HTML element after the SVG, with the `logo` selector, so it is not part of exports: use `image` for a logo that must appear in downloaded files. When both are set, `image` is rendered and `logo` is ignored.
+
+<Demo data={demos.logo} />
+
 ## Download
 
-Use the `useQRCodeDownload` hook to download the QR code as SVG, PNG, JPEG or WebP:
+Use the `useQRCodeDownload` hook to download the QR code as SVG, PNG, JPEG or WebP, or to copy it to the clipboard:
 
-- its options set the defaults for every call: `format` (`png`), `fileName` (`qrcode`) and `scale` for raster formats (`4`);
-- `download()` takes the same options to override them for one download;
+- its options set the defaults for every call: `format` (`png`), `fileName` (`qrcode`), `size` and `scale`;
+- `size` is the side of the output in pixels: the canvas of PNG, JPEG and WebP, and the `width` and `height` of an SVG. Without it, raster files are `scale` pixels per module (`4`) and an SVG has only its `viewBox`. When `size` is not a multiple of the code's side in modules, module edges fall between pixels and are antialiased; `scale` keeps whole pixels per module. A call's `size` wins over its `scale`, which wins over the hook's `size`, then the hook's `scale`;
+- `download()` takes the same options for one download. Its promise resolves once the file is handed to the browser, and rejects when the image cannot be encoded;
+- `copy()` writes a PNG to the clipboard, at the same `size` or `scale`. It needs a secure context (HTTPS) and a browser with the Clipboard API, and its promise rejects when either is missing or the write is denied;
 - `getDataUrl()` returns the image as a data URL instead of downloading it.
 
-An image overlay is fetched and embedded in the export, so it must come from the same origin or a server that allows cross-origin requests (CORS), or be passed as a data URL. When it cannot be fetched, PNG, JPEG and WebP leave the image out and SVG keeps its URL. With `background="transparent"`, PNG, WebP and SVG stay transparent, while JPEG, which has no transparency, gets a white background:
+Exports write the fills the browser renders as plain colors: a fill set with `classNames` or `styles`, a theme variable or a `light-dark()` color all reach the file, in the colors of the current color scheme, and the exported SVG has no `class` or `style` attribute. An image overlay is fetched and embedded in the export, so it must come from the same origin or a server that allows cross-origin requests (CORS), or be passed as a data URL. When it cannot be fetched, PNG, JPEG and WebP leave the image out and SVG keeps its URL. A `logo` node is not part of exports. With `background="transparent"`, PNG, WebP and SVG stay transparent, while JPEG, which has no transparency, gets a white background:
 
 <Demo data={demos.download} />
 
+## Accessibility
+
+The SVG has `role="img"` and the name `QR Code:` followed by the value, also when there is no code to draw (`QR Code` alone for an empty value). A screen reader reads the whole value, a long URL or a Wi-Fi string with its password, so give the code a name of its own through `attributes`:
+
+```tsx
+<QRCode
+  value="WIFI:T:WPA;S:MyNetwork;P:MyPassword;;"
+  attributes={{ svg: { 'aria-label': 'Wi-Fi network MyNetwork' } }}
+/>
+```
+
+A decorative code, shown next to the same link as text, can be hidden from screen readers:
+
+```tsx
+<QRCode value="https://mantine.dev" attributes={{ svg: { 'aria-hidden': true } }} />
+```
+
+The `aria-label` and `aria-labelledby` props still go to the root element, as in earlier 2.x versions. The next major version moves them to the SVG; until then, `attributes.svg` names the code.
+
 ## Styles API
 
-`QRCode` supports [Styles API](https://mantine.dev/styles/styles-api/), you can add styles to any inner element of the component with `classNames` prop. Follow [Styles API](https://mantine.dev/styles/styles-api/) documentation to learn more.
+`QRCode` supports [Styles API](https://mantine.dev/styles/styles-api/), you can add styles to any inner element of the component with `classNames` prop. Follow [Styles API](https://mantine.dev/styles/styles-api/) documentation to learn more. The `attributes` prop sets attributes on the same inner elements.
 
 <Demo data={demos.stylesApi} />
+
+The theme reaches this component under two names: `theme.components.QRCode`, shared with Mantine's core `QRCode`, and `theme.components.GfQRCode`, read after it, which reaches this one alone. Every element carries both static classes, such as `mantine-QRCode-root` and `mantine-GfQRCode-root`.
+
+### Two-tone finder patterns
+
+Each part of the code has its own selector, so the finder patterns can take an accent the modules do not. Keep the accent dark: `blue.8` is 5.0 : 1 on white, and the finder centers are what scanners lock onto. Exports keep both tones.
+
+<Demo data={demos.twoTone} />
 
 ## Use cases
 

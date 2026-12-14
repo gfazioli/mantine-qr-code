@@ -1,0 +1,13 @@
+.checker {
+  background: repeating-conic-gradient(
+      var(--mantine-color-gray-3) 0 25%,
+      var(--mantine-color-white) 0 50%
+    )
+    0 0 / 8px 8px;
+}
+
+.root {
+  @mixin smaller-than $mantine-breakpoint-sm {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,1 @@
+export { QRCodeHero } from './QRCodeHero';

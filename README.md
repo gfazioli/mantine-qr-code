@@ -34,9 +34,11 @@ The [Mantine QR Code](https://gfazioli.github.io/mantine-qr-code/) component is 
 - 🔵 **Dot Styles**: Three data module styles — `square`, `rounded`, `dots`
 - 🔲 **Corner Styles**: Three finder pattern styles — `square`, `rounded`, `dots`
 - 🖼️ **Image Overlay**: Add a logo or image at the center with automatic module excavation
+- 🧩 **Logo Node**: Center any React node (an icon, an `Avatar`, an SVG component) with the same geometry
 - 🛡️ **Error Correction**: Four levels — L (7%), M (15%), Q (25%), H (30%)
-- 📥 **Download Hook**: `useQRCodeDownload` hook to export as SVG, PNG, JPEG, or WebP
-- 🎨 **Styles API**: Full Mantine Styles API with 8 style selectors (`root`, `svg`, `background`, `modules`, `finderPattern`, `finderOuter`, `finderInner`, `image`)
+- 📥 **Download Hook**: `useQRCodeDownload` hook to export as SVG, PNG, JPEG, or WebP at a size in pixels, or copy a PNG to the clipboard
+- 🧮 **Encoder**: `getQRCodeMatrix` returns the module matrix, to validate input or draw the code yourself
+- 🎨 **Styles API**: Full Mantine Styles API with 9 style selectors (`root`, `svg`, `background`, `modules`, `finderPattern`, `finderOuter`, `finderInner`, `image`, `logo`), the `attributes` prop and its own theme entry, `GfQRCode`
 - 📦 **TypeScript**: Full type safety out of the box
 - ⚡ **SSR Compatible**: Works with Next.js server-side rendering
 
@@ -97,19 +99,20 @@ function Demo() {
 />
 ```
 
-### Download as SVG/PNG
+### Download and copy
 
 ```tsx
 import { QRCode, useQRCodeDownload } from '@gfazioli/mantine-qr-code';
 
 function Demo() {
-  const { ref, download } = useQRCodeDownload({ fileName: 'my-qr-code' });
+  const { ref, download, copy } = useQRCodeDownload({ fileName: 'my-qr-code' });
 
   return (
     <>
       <QRCode ref={ref} value="https://mantine.dev" />
-      <button onClick={() => download({ format: 'png' })}>Download PNG</button>
+      <button onClick={() => download({ format: 'png', size: 1024 })}>Download PNG</button>
       <button onClick={() => download({ format: 'svg' })}>Download SVG</button>
+      <button onClick={() => copy()}>Copy PNG</button>
     </>
   );
 }

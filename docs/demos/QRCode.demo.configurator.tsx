@@ -7,7 +7,9 @@ import { QRCode } from '@gfazioli/mantine-qr-code';
 
 function Demo() {
   return (
-    <QRCode{{props}}/>
+    <QRCode
+      {{props}}
+    />
   );
 }
 `;
@@ -45,13 +47,13 @@ export const configurator: MantineDemo = {
     {
       type: 'size',
       prop: 'radius',
-      initialValue: 'sm',
+      initialValue: 'lg',
       libraryValue: null,
     },
     {
       type: 'segmented',
       prop: 'dotStyle',
-      initialValue: 'square',
+      initialValue: 'dots',
       libraryValue: 'square',
       data: [
         { value: 'square', label: 'Square' },
@@ -62,7 +64,7 @@ export const configurator: MantineDemo = {
     {
       type: 'segmented',
       prop: 'cornerStyle',
-      initialValue: 'square',
+      initialValue: 'dots',
       libraryValue: 'square',
       data: [
         { value: 'square', label: 'Square' },
@@ -85,7 +87,7 @@ export const configurator: MantineDemo = {
     {
       type: 'number',
       prop: 'quietZone',
-      initialValue: 1,
+      initialValue: 2,
       libraryValue: 1,
       min: 0,
       max: 4,
@@ -118,7 +120,7 @@ export const configurator: MantineDemo = {
     {
       type: 'size',
       prop: 'imageRadius',
-      initialValue: 'md',
+      initialValue: 'xl',
       libraryValue: null,
     },
     {

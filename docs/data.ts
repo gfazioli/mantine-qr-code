@@ -2,6 +2,9 @@ export interface PackageData {
   /** Package name as in npm, for example, `mantine-extension-template` */
   packageName: string;
 
+  /** Name shown in the site header, for example, `Mantine QR Code`; the title-cased package name when not set */
+  displayName?: string;
+
   /** Description of the package, displayed below the title in documentation */
   packageDescription: string;
 
@@ -26,6 +29,7 @@ export interface PackageData {
 
 export const PACKAGE_DATA: PackageData = {
   packageName: '@gfazioli/mantine-qr-code',
+  displayName: 'Mantine QR Code',
   packageDescription:
     'A highly customizable QR Code component for React applications built with Mantine.',
   mdxFileUrl: 'https://github.com/gfazioli/mantine-qr-code/blob/master/docs/docs.mdx',

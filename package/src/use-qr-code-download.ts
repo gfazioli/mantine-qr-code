@@ -1,25 +1,77 @@
 import { useCallback, useRef } from 'react';
 
+export type QRCodeDownloadFormat = 'svg' | 'png' | 'jpeg' | 'webp';
+
 export interface UseQRCodeDownloadOptions {
   /** Default download format */
-  format?: 'svg' | 'png' | 'jpeg' | 'webp';
+  format?: QRCodeDownloadFormat;
   /** Default file name (without extension) */
   fileName?: string;
-  /** Scale for raster formats (default: 4 for high resolution) */
+  /** Pixels per module for PNG, JPEG and WebP, 4 by default. Ignored when `size` is set */
   scale?: number;
+  /** Side of the output in pixels: the canvas of PNG, JPEG and WebP, the `width` and `height` of an SVG. Ignored unless it is a positive finite number */
+  size?: number;
 }
 
 export interface UseQRCodeDownloadReturn {
   /** Ref to attach to the QRCode component's root element */
   ref: React.RefObject<HTMLDivElement | null>;
-  /** Download the QR code */
-  download: (options?: { format?: string; fileName?: string; scale?: number }) => Promise<void>;
+  /** Download the QR code. Resolves once the file is handed to the browser, rejects when it cannot be produced */
+  download: (options?: {
+    format?: string;
+    fileName?: string;
+    scale?: number;
+    size?: number;
+  }) => Promise<void>;
   /** Get data URL of the QR code */
-  getDataUrl: (options?: { format?: string; scale?: number }) => Promise<string>;
+  getDataUrl: (options?: { format?: string; scale?: number; size?: number }) => Promise<string>;
+  /** Copy the QR code to the clipboard as a PNG. Rejects when the Clipboard API is missing (outside a secure context, or in an older browser) or the write is denied */
+  copy: (options?: { scale?: number; size?: number }) => Promise<void>;
+}
+
+/** How large a raster export is: a side in pixels, or pixels per module. */
+export type ExportResolution = { size: number } | { scale: number };
+
+const DEFAULT_SCALE = 4;
+
+function isPositiveFinite(value: number | undefined): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0;
+}
+
+/**
+ * The resolution of an export: the call's `size`, the call's `scale`, the hook's `size`, the
+ * hook's `scale`, then the default. A `size` counts only when it is a positive finite number.
+ */
+export function resolveExportResolution(
+  call: { size?: number; scale?: number } | undefined,
+  hook: { size?: number; scale?: number }
+): ExportResolution {
+  if (isPositiveFinite(call?.size)) {
+    return { size: call.size };
+  }
+  if (call?.scale !== undefined) {
+    return { scale: call.scale };
+  }
+  if (isPositiveFinite(hook.size)) {
+    return { size: hook.size };
+  }
+  return { scale: hook.scale ?? DEFAULT_SCALE };
+}
+
+/** The canvas side, in pixels, of a raster export of a code whose viewBox side is `viewBoxSide`. */
+export function getRasterSide(viewBoxSide: number, resolution: ExportResolution): number {
+  return 'size' in resolution
+    ? Math.max(1, Math.round(resolution.size))
+    : viewBoxSide * resolution.scale;
 }
 
 function getSvgElement(containerRef: React.RefObject<HTMLDivElement | null>): SVGSVGElement | null {
   return containerRef.current?.querySelector('svg') ?? null;
+}
+
+function getViewBoxSide(svgElement: SVGSVGElement): number {
+  const width = Number(svgElement.getAttribute('viewBox')?.trim().split(/[\s,]+/)[2]);
+  return width || svgElement.clientWidth;
 }
 
 function blobToDataUrl(blob: Blob): Promise<string> {
@@ -91,7 +143,77 @@ async function prepareImage(
   }
 }
 
-async function serializeSvg(svgElement: SVGSVGElement, format: string): Promise<string> {
+/** `rgb(r, g, b)`, `rgba(r, g, b, a)` and `rgb(r g b / a)`, as `getComputedStyle` writes colors. */
+const RGB_REGEX =
+  /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)$/;
+
+function toNumber(value: string, fallback: number): number {
+  const parsed = parseFloat(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+/**
+ * Write a computed paint (`fill` or `stroke`) as attributes SVG 1.1 readers understand: an opaque
+ * color as `rgb()`, a color with alpha as `rgb()` plus `*-opacity`, a fully transparent one as
+ * `none`. A `url(#…)` reference, `none` and any other color syntax pass as they are.
+ */
+function setPaint(target: Element, property: 'fill' | 'stroke', paint: string, opacity: string) {
+  const match = paint.match(RGB_REGEX);
+  if (!match) {
+    target.setAttribute(property, paint);
+    return;
+  }
+
+  const [, r, g, b, alphaValue, percent] = match;
+  const alpha = alphaValue === undefined ? 1 : toNumber(alphaValue, 1) / (percent ? 100 : 1);
+  const paintOpacity = alpha * toNumber(opacity, 1);
+  if (paintOpacity <= 0) {
+    target.setAttribute(property, 'none');
+    return;
+  }
+
+  target.setAttribute(property, `rgb(${r}, ${g}, ${b})`);
+  if (paintOpacity < 1) {
+    target.setAttribute(`${property}-opacity`, String(Math.round(paintOpacity * 1000) / 1000));
+  }
+}
+
+/**
+ * Copy what the browser renders onto the clone, as presentation attributes: the file has no
+ * stylesheet, so fills set by the CSS module, `classNames` or `styles` (theme variables
+ * included) would otherwise be lost. Returns false when the browser computed no fill at all.
+ */
+function inlineComputedPaint(source: Element, target: Element): boolean {
+  const computed = getComputedStyle(source);
+  const tag = source.tagName.toLowerCase();
+
+  if (computed.opacity && computed.opacity !== '1') {
+    target.setAttribute('opacity', computed.opacity);
+  }
+
+  if (tag !== 'rect' && tag !== 'path') {
+    return true;
+  }
+
+  if (!computed.fill) {
+    return false;
+  }
+  setPaint(target, 'fill', computed.fill, computed.fillOpacity);
+
+  if (computed.stroke && computed.stroke !== 'none') {
+    setPaint(target, 'stroke', computed.stroke, computed.strokeOpacity);
+    if (computed.strokeWidth && computed.strokeWidth !== '1px') {
+      target.setAttribute('stroke-width', computed.strokeWidth);
+    }
+  }
+  return true;
+}
+
+async function serializeSvg(
+  svgElement: SVGSVGElement,
+  format: string,
+  size?: number
+): Promise<string> {
   const serializer = new XMLSerializer();
   const clone = svgElement.cloneNode(true) as SVGSVGElement;
 
@@ -100,23 +222,33 @@ async function serializeSvg(svgElement: SVGSVGElement, format: string): Promise<
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   }
 
-  // Get computed styles and inline them
-  const computedStyle = getComputedStyle(svgElement);
-  const bgColor = computedStyle.getPropertyValue('--qr-code-background').trim() || '#ffffff';
-  const fgColor = computedStyle.getPropertyValue('--qr-code-color').trim() || '#000000';
+  // Pair every rendered element with its copy, before the clone changes.
+  const sources = [svgElement, ...Array.from(svgElement.querySelectorAll('*'))];
+  const targets = [clone, ...Array.from(clone.querySelectorAll('*'))];
+  let computedAll = true;
+  sources.forEach((source, index) => {
+    computedAll = inlineComputedPaint(source, targets[index]) && computedAll;
+  });
 
-  // Apply colors to cloned SVG elements
-  const bgRect = clone.querySelector('rect');
-  if (bgRect) {
-    bgRect.setAttribute('fill', bgColor);
+  if (!computedAll) {
+    // No computed fill (a detached node, or a DOM without CSS): fall back to the code's colors.
+    const computedStyle = getComputedStyle(svgElement);
+    const bgColor = computedStyle.getPropertyValue('--qr-code-background').trim() || '#ffffff';
+    const fgColor = computedStyle.getPropertyValue('--qr-code-color').trim() || '#000000';
+    clone.querySelector('rect')?.setAttribute('fill', bgColor);
+    clone.querySelectorAll('path').forEach((path) => path.setAttribute('fill', fgColor));
   }
 
-  clone.querySelectorAll('path').forEach((path) => {
-    const currentFill = path.getAttribute('fill');
-    if (!currentFill || currentFill === 'currentColor') {
-      path.setAttribute('fill', fgColor);
-    }
+  // Hashed classes and inline styles mean nothing outside the page.
+  targets.forEach((target) => {
+    target.removeAttribute('class');
+    target.removeAttribute('style');
   });
+
+  if (size !== undefined) {
+    clone.setAttribute('width', String(size));
+    clone.setAttribute('height', String(size));
+  }
 
   await prepareImage(svgElement, clone, format);
 
@@ -129,31 +261,29 @@ function svgToBlob(svgString: string): Blob {
 
 async function svgToCanvas(
   svgElement: SVGSVGElement,
-  scale: number,
+  resolution: ExportResolution,
   format: string
 ): Promise<HTMLCanvasElement> {
-  const svgString = await serializeSvg(svgElement, format);
+  const side = getRasterSide(getViewBoxSide(svgElement), resolution);
+  // An intrinsic size lets every engine draw the SVG image, Firefox included.
+  const svgString = await serializeSvg(svgElement, format, side);
   const svgBlob = svgToBlob(svgString);
   const url = URL.createObjectURL(svgBlob);
-
-  const viewBox = svgElement.viewBox.baseVal;
-  const width = (viewBox.width || svgElement.clientWidth) * scale;
-  const height = (viewBox.height || svgElement.clientHeight) * scale;
 
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
       const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
+      canvas.width = side;
+      canvas.height = side;
       const ctx = canvas.getContext('2d')!;
       // JPEG has no alpha channel, so give it a white backdrop; PNG and WebP keep
       // a transparent background transparent.
       if (format === 'jpeg') {
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, width, height);
+        ctx.fillRect(0, 0, side, side);
       }
-      ctx.drawImage(img, 0, 0, width, height);
+      ctx.drawImage(img, 0, 0, side, side);
       URL.revokeObjectURL(url);
       resolve(canvas);
     };
@@ -162,6 +292,22 @@ async function svgToCanvas(
       reject(new Error('Failed to load SVG as image'));
     };
     img.src = url;
+  });
+}
+
+function canvasToBlob(canvas: HTMLCanvasElement, mimeType: string): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (blob) {
+          resolve(blob);
+        } else {
+          reject(new Error(`Could not encode the QR code as ${mimeType}`));
+        }
+      },
+      mimeType,
+      1.0
+    );
   });
 }
 
@@ -176,67 +322,98 @@ function triggerDownload(blob: Blob, fileName: string) {
   URL.revokeObjectURL(url);
 }
 
+function svgSize(resolution: ExportResolution): number | undefined {
+  return 'size' in resolution ? resolution.size : undefined;
+}
+
 export function useQRCodeDownload(options: UseQRCodeDownloadOptions = {}): UseQRCodeDownloadReturn {
   const {
     format: defaultFormat = 'png',
     fileName: defaultFileName = 'qrcode',
-    scale: defaultScale = 4,
+    scale: defaultScale = DEFAULT_SCALE,
+    size: defaultSize,
   } = options;
 
   const ref = useRef<HTMLDivElement>(null);
 
-  const getDataUrl = useCallback(
-    async (opts?: { format?: string; scale?: number }): Promise<string> => {
-      const svgElement = getSvgElement(ref);
-      if (!svgElement) {
-        throw new Error('QRCode SVG element not found');
-      }
+  const requireSvg = useCallback((): SVGSVGElement => {
+    const svgElement = getSvgElement(ref);
+    if (!svgElement) {
+      throw new Error('QRCode SVG element not found');
+    }
+    return svgElement;
+  }, []);
 
+  const getDataUrl = useCallback(
+    async (opts?: { format?: string; scale?: number; size?: number }): Promise<string> => {
+      const svgElement = requireSvg();
       const format = opts?.format ?? defaultFormat;
-      const scale = opts?.scale ?? defaultScale;
+      const resolution = resolveExportResolution(opts, { size: defaultSize, scale: defaultScale });
 
       if (format === 'svg') {
-        const svgString = await serializeSvg(svgElement, format);
+        const svgString = await serializeSvg(svgElement, format, svgSize(resolution));
         return `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svgString)))}`;
       }
 
-      const canvas = await svgToCanvas(svgElement, scale, format);
+      const canvas = await svgToCanvas(svgElement, resolution, format);
       return canvas.toDataURL(getMimeType(format), 1.0);
     },
-    [defaultFormat, defaultScale]
+    [requireSvg, defaultFormat, defaultScale, defaultSize]
   );
 
   const download = useCallback(
-    async (opts?: { format?: string; fileName?: string; scale?: number }): Promise<void> => {
-      const svgElement = getSvgElement(ref);
-      if (!svgElement) {
-        throw new Error('QRCode SVG element not found');
-      }
-
+    async (opts?: {
+      format?: string;
+      fileName?: string;
+      scale?: number;
+      size?: number;
+    }): Promise<void> => {
+      const svgElement = requireSvg();
       const format = opts?.format ?? defaultFormat;
       const fileName = opts?.fileName ?? defaultFileName;
-      const scale = opts?.scale ?? defaultScale;
+      const resolution = resolveExportResolution(opts, { size: defaultSize, scale: defaultScale });
       const fullFileName = `${fileName}.${format}`;
 
       if (format === 'svg') {
-        const svgString = await serializeSvg(svgElement, format);
+        const svgString = await serializeSvg(svgElement, format, svgSize(resolution));
         triggerDownload(svgToBlob(svgString), fullFileName);
         return;
       }
 
-      const canvas = await svgToCanvas(svgElement, scale, format);
-      canvas.toBlob(
-        (blob) => {
-          if (blob) {
-            triggerDownload(blob, fullFileName);
-          }
-        },
-        getMimeType(format),
-        1.0
-      );
+      const canvas = await svgToCanvas(svgElement, resolution, format);
+      triggerDownload(await canvasToBlob(canvas, getMimeType(format)), fullFileName);
     },
-    [defaultFormat, defaultFileName, defaultScale]
+    [requireSvg, defaultFormat, defaultFileName, defaultScale, defaultSize]
   );
 
-  return { ref, download, getDataUrl };
+  const copy = useCallback(
+    (opts?: { scale?: number; size?: number }): Promise<void> => {
+      try {
+        const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
+        if (typeof clipboard?.write !== 'function' || typeof ClipboardItem === 'undefined') {
+          throw new Error(
+            'The Clipboard API is not available: it needs a secure context (HTTPS) and a browser that supports ClipboardItem'
+          );
+        }
+        const svgElement = requireSvg();
+        const resolution = resolveExportResolution(opts, {
+          size: defaultSize,
+          scale: defaultScale,
+        });
+        const png = svgToCanvas(svgElement, resolution, 'png').then((canvas) =>
+          canvasToBlob(canvas, 'image/png')
+        );
+        // The write can fail before the PNG settles; its own rejection is the one reported.
+        png.catch(() => {});
+        // Write synchronously, with the PNG as a promise, so Safari keeps the user gesture
+        // while the image is encoded.
+        return clipboard.write([new ClipboardItem({ 'image/png': png })]);
+      } catch (error) {
+        return Promise.reject(error);
+      }
+    },
+    [requireSvg, defaultScale, defaultSize]
+  );
+
+  return { ref, download, getDataUrl, copy };
 }

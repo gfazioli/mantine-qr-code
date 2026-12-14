@@ -290,60 +290,61 @@ export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {
     imageRadius,
   ]);
 
-  // `attributes.svg` comes after the fixed attributes, so it can also set `aria-hidden` or
-  // override `role` and `aria-label`.
-  const ariaLabel = value ? `QR Code: ${value}` : 'QR Code';
-
-  if (!svgContent) {
-    return (
-      <Box {...getStyles('root')} {...others} mod={[{ empty: true }, mod]}>
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          role="img"
-          aria-label={ariaLabel}
-          {...getStyles('svg')}
-        />
-      </Box>
-    );
-  }
-
-  const { viewBoxSize, modulesPath, finders, imageElement, logoFraction } = svgContent;
+  const showLogo = withLogo && !!svgContent;
 
   return (
-    <Box {...getStyles('root')} {...others} mod={[{ 'with-logo': withLogo }, mod]}>
+    <Box
+      {...getStyles('root')}
+      {...others}
+      mod={[{ empty: !svgContent, 'with-logo': showLogo }, mod]}
+    >
+      {/* `attributes.svg` comes after the fixed attributes, so it can also set `aria-hidden` or
+          override `role` and `aria-label`. The empty code keeps its role and name. */}
       <svg
-        viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
+        viewBox={svgContent ? `0 0 ${svgContent.viewBoxSize} ${svgContent.viewBoxSize}` : undefined}
         xmlns="http://www.w3.org/2000/svg"
         role="img"
-        aria-label={ariaLabel}
+        aria-label={value ? `QR Code: ${value}` : 'QR Code'}
         {...getStyles('svg')}
       >
-        <rect {...getStyles('background')} x="0" y="0" width={viewBoxSize} height={viewBoxSize} />
-        {modulesPath && <path {...getStyles('modules')} d={modulesPath} fillRule="nonzero" />}
-        {finders.map((finder) => (
-          <g key={finder.key} {...getStyles('finderPattern')}>
-            <path {...getStyles('finderOuter')} d={finder.outer} fillRule="evenodd" />
-            <path {...getStyles('finderInner')} d={finder.inner} />
-          </g>
-        ))}
-        {imageElement && (
-          <image
-            {...getStyles('image')}
-            href={image}
-            x={imageElement.x}
-            y={imageElement.y}
-            width={imageElement.size}
-            height={imageElement.size}
-            clipPath={`inset(0 round ${imageElement.radius})`}
-            preserveAspectRatio="xMidYMid slice"
-          />
+        {svgContent && (
+          <>
+            <rect
+              {...getStyles('background')}
+              x="0"
+              y="0"
+              width={svgContent.viewBoxSize}
+              height={svgContent.viewBoxSize}
+            />
+            {svgContent.modulesPath && (
+              <path {...getStyles('modules')} d={svgContent.modulesPath} fillRule="nonzero" />
+            )}
+            {svgContent.finders.map((finder) => (
+              <g key={finder.key} {...getStyles('finderPattern')}>
+                <path {...getStyles('finderOuter')} d={finder.outer} fillRule="evenodd" />
+                <path {...getStyles('finderInner')} d={finder.inner} />
+              </g>
+            ))}
+            {svgContent.imageElement && (
+              <image
+                {...getStyles('image')}
+                href={image}
+                x={svgContent.imageElement.x}
+                y={svgContent.imageElement.y}
+                width={svgContent.imageElement.size}
+                height={svgContent.imageElement.size}
+                clipPath={`inset(0 round ${svgContent.imageElement.radius})`}
+                preserveAspectRatio="xMidYMid slice"
+              />
+            )}
+          </>
         )}
       </svg>
-      {withLogo && (
+      {showLogo && (
         <div
           {...getStyles('logo', {
             style: {
-              '--qr-code-logo-fraction': logoFraction,
+              '--qr-code-logo-fraction': svgContent.logoFraction,
               '--qr-code-logo-radius': getLogoRadius(imageRadius),
             } as React.CSSProperties,
           })}

@@ -69,6 +69,7 @@ function getSvgElement(containerRef: React.RefObject<HTMLDivElement | null>): SV
   return containerRef.current?.querySelector('svg') ?? null;
 }
 
+// Reads the attribute rather than `viewBox.baseVal`, which jsdom does not implement.
 function getViewBoxSide(svgElement: SVGSVGElement): number {
   const width = Number(
     svgElement
@@ -392,30 +393,25 @@ export function useQRCodeDownload(options: UseQRCodeDownloadOptions = {}): UseQR
   );
 
   const copy = useCallback(
-    (opts?: { scale?: number; size?: number }): Promise<void> => {
-      try {
-        const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
-        if (typeof clipboard?.write !== 'function' || typeof ClipboardItem === 'undefined') {
-          throw new Error(
-            'The Clipboard API is not available: it needs a secure context (HTTPS) and a browser that supports ClipboardItem'
-          );
-        }
-        const svgElement = requireSvg();
-        const resolution = resolveExportResolution(opts, {
-          size: defaultSize,
-          scale: defaultScale,
-        });
-        const png = svgToCanvas(svgElement, resolution, 'png').then((canvas) =>
-          canvasToBlob(canvas, 'image/png')
+    // Async, so a throw becomes a rejection; it awaits nothing before the write, so the write
+    // still happens in the click's task.
+    async (opts?: { scale?: number; size?: number }): Promise<void> => {
+      const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
+      if (typeof clipboard?.write !== 'function' || typeof ClipboardItem === 'undefined') {
+        throw new Error(
+          'The Clipboard API is not available: it needs a secure context (HTTPS) and a browser that supports ClipboardItem'
         );
-        // The write can fail before the PNG settles; its own rejection is the one reported.
-        png.catch(() => {});
-        // Write synchronously, with the PNG as a promise, so Safari keeps the user gesture
-        // while the image is encoded.
-        return clipboard.write([new ClipboardItem({ 'image/png': png })]);
-      } catch (error) {
-        return Promise.reject(error);
       }
+      const svgElement = requireSvg();
+      const resolution = resolveExportResolution(opts, { size: defaultSize, scale: defaultScale });
+      const png = svgToCanvas(svgElement, resolution, 'png').then((canvas) =>
+        canvasToBlob(canvas, 'image/png')
+      );
+      // The write can fail before the PNG settles; its own rejection is the one reported.
+      png.catch(() => {});
+      // Write synchronously, with the PNG as a promise, so Safari keeps the user gesture
+      // while the image is encoded.
+      return clipboard.write([new ClipboardItem({ 'image/png': png })]);
     },
     [requireSvg, defaultScale, defaultSize]
   );

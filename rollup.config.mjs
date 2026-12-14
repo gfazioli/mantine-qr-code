@@ -42,16 +42,12 @@ export default {
       modules: { generateScopedName: createGenerateScopedName('me') },
       minimize: true,
     }),
-    banner((chunk) => {
-      // The entry re-exports, and the encoder has no React in it: without the directive,
-      // getQRCodeMatrix can also run in a React Server Component.
-      const isServerSafe =
-        /^index\.m?js$/.test(chunk.fileName) || /^lib\/qr-encoder\.[cm]?js$/.test(chunk.fileName);
-      if (!isServerSafe) {
-        return "'use client';\n";
-      }
-
-      return undefined;
-    }),
+    // 'use client' only on modules that import React or Mantine. The entry, which only
+    // re-exports, and the encoder stay server-safe, so getQRCodeMatrix runs in a Server Component.
+    banner((chunk) =>
+      chunk.imports.some((id) => /^(react|react-dom|@mantine\/)/.test(id))
+        ? "'use client';\n"
+        : undefined
+    ),
   ],
 };

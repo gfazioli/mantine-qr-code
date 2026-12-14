@@ -16,7 +16,9 @@ const SURROGATES_REGEX = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g;
  * Replace lone UTF-16 surrogates with U+FFFD, keeping whole pairs.
  *
  * A string cut with `slice()` in the middle of an emoji leaves a lone surrogate, on which
- * `qrcode` throws (it measures the byte length with `encodeURIComponent`).
+ * `qrcode` throws (it measures the byte length with `encodeURIComponent`). This is what
+ * `String.prototype.toWellFormed()` does, written out because that method needs Safari 16.4 and
+ * Firefox 119.
  */
 export function replaceLoneSurrogates(value: string): string {
   return value.replace(SURROGATES_REGEX, (match) => (match.length === 2 ? match : '�'));

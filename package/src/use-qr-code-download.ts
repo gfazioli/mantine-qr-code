@@ -211,8 +211,15 @@ function inlineComputedStyle(
   if (computed.display === 'none') {
     return { painted: true, hidden: true };
   }
-  if (computed.visibility === 'hidden') {
-    target.setAttribute('visibility', 'hidden');
+  // `visibility` is inherited: written only where an element differs from its parent, so a code
+  // hidden as a whole (its root or a wrapper) still exports visible.
+  const parent = source instanceof SVGSVGElement ? null : source.parentElement;
+  if (
+    parent &&
+    computed.visibility &&
+    computed.visibility !== getComputedStyle(parent).visibility
+  ) {
+    target.setAttribute('visibility', computed.visibility);
   }
   if (computed.opacity && computed.opacity !== '1') {
     target.setAttribute('opacity', computed.opacity);

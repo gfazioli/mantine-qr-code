@@ -70,7 +70,12 @@ function getSvgElement(containerRef: React.RefObject<HTMLDivElement | null>): SV
 }
 
 function getViewBoxSide(svgElement: SVGSVGElement): number {
-  const width = Number(svgElement.getAttribute('viewBox')?.trim().split(/[\s,]+/)[2]);
+  const width = Number(
+    svgElement
+      .getAttribute('viewBox')
+      ?.trim()
+      .split(/[\s,]+/)[2]
+  );
   return width || svgElement.clientWidth;
 }
 

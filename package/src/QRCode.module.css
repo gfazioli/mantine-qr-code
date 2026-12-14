@@ -63,7 +63,8 @@
   pointer-events: none;
 }
 
-.logo :where(img, svg) {
+/* A top-level image or icon fills the box; nested content keeps its own size */
+.logo > :where(img, svg) {
   display: block;
   width: 100%;
   height: 100%;

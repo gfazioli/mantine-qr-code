@@ -270,7 +270,13 @@ export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {
       };
     }
 
-    return { viewBoxSize, modulesPath, finders, imageElement, logoFraction: imageModules / viewBoxSize };
+    return {
+      viewBoxSize,
+      modulesPath,
+      finders,
+      imageElement,
+      logoFraction: imageModules / viewBoxSize,
+    };
   }, [
     qrData,
     quietZone,
@@ -291,7 +297,12 @@ export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {
   if (!svgContent) {
     return (
       <Box {...getStyles('root')} {...others} mod={[{ empty: true }, mod]}>
-        <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label={ariaLabel} {...getStyles('svg')} />
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label={ariaLabel}
+          {...getStyles('svg')}
+        />
       </Box>
     );
   }

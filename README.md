@@ -27,6 +27,12 @@ It requires **Mantine 9.x** and **React 19**.
 
 The [Mantine QR Code](https://gfazioli.github.io/mantine-qr-code/) component is a highly customizable QR Code generator for React applications built with Mantine.
 
+## Video tutorial
+
+[![Add a QR code to your page | Mantine Extensions Tutorial 20](https://i.ytimg.com/vi/_fy2FIy5T60/maxresdefault.jpg)](https://www.youtube.com/watch?v=_fy2FIy5T60)
+
+**Add a QR code to your page** (2:14): install QR Code, put a code on the page of a walk so that it opens on a phone, give it the quiet zone a dark panel needs, turn its squares into dots in a color of your theme, add a logo with the error correction level that keeps it readable, name it for screen readers, hide it on phones, and download it as a PNG to print. More in the [Mantine Extensions Tutorials](https://www.youtube.com/playlist?list=PLdYqZHmBU1Bk) playlist.
+
 ## Features
 
 - 🎨 **Theme Integration**: Full Mantine theme support with all theme colors for foreground and background

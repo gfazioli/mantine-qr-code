@@ -1,0 +1,917 @@
+# @gfazioli/mantine-qr-code
+
+> A highly customizable QR Code component for React applications built with Mantine.
+
+- Version: 2.3.1
+- Install: `npm install @gfazioli/mantine-qr-code`
+- Import: `import { QRCode } from '@gfazioli/mantine-qr-code';`
+- Styles, required once at the root of the application, after `@mantine/core/styles.css`: `import '@gfazioli/mantine-qr-code/styles.css';`
+- Requires: @mantine/core >=9.0.0, @mantine/hooks >=9.0.0, react ^18.x || ^19.x, react-dom ^18.x || ^19.x
+- Documentation: https://gfazioli.github.io/mantine-qr-code/
+- Source: https://github.com/gfazioli/mantine-qr-code
+
+## Installation
+
+```bash
+npm install @gfazioli/mantine-qr-code
+```
+
+After installation import package styles at the root of your application:
+
+```tsx
+import '@gfazioli/mantine-qr-code/styles.css';
+```
+
+You can import styles within a layer `@layer mantine-qr-code` by importing `@gfazioli/mantine-qr-code/styles.layer.css` file.
+
+```tsx
+import '@gfazioli/mantine-qr-code/styles.layer.css';
+```
+
+## Comparison with Mantine core QRCode
+
+Since version 9.9, Mantine core ships a first-party [QRCode](https://mantine.dev/core/qr-code/) component. The basics overlap — an SVG code with the four error correction levels, colors, a quiet zone, a centered logo and the Styles API — but the two make different trade-offs.
+
+| Capability | QRCode | Core QRCode |
+| --- | --- | --- |
+| **Dot styles**: dotStyle draws the data modules as square, rounded or dots — core draws square modules | Yes | No |
+| **Corner styles**: cornerStyle draws the three finder patterns as square, rounded or dots — core draws them square, and its docs advise keeping finder and alignment patterns solid squares so scanners can locate the code: test styled codes with the scanners your users have | Yes | No |
+| **Styles API for each part of the code**: background, modules, finderPattern, finderOuter, finderInner and image selectors, e.g. corners in another color than the modules — core draws every module, corners included, as one path | Yes | No |
+| **Logo cut out on the module grid**: imageExcavate (on by default) removes the whole modules behind the image or the logo, plus imagePadding modules of clearance; imageSize (0.2 of the code, quiet zone excluded) and imageRadius size and round it — core keeps every module and covers them with a box in the code's background color, a quarter of the root's side (quiet zone included) with 4px padding and a small radius, so the modules at its edge can be cut mid-way; resized through the Styles API | Yes | No |
+| **Download, export and copy**: useQRCodeDownload saves the code as SVG, PNG, JPEG or WebP at a size in pixels (or 4 pixels per module by default), copies it to the clipboard as a PNG, or returns it as a data URL; exports keep the fills set through the Styles API and embed the image when its server allows it (CORS) — core has no export | Yes | No |
+| **Size presets**: size takes xs to xl (80 to 256px) as well as a number or a CSS value, md (160px) by default — core takes a number, converted to rem, or a CSS value, 160px by default | Yes | No |
+| **Compact codes for mixed content**: A value that mixes text, capitals and runs of digits is split into byte, alphanumeric and numeric segments, so it can fit a smaller code: a 64-character order URL ending in 32 digits is 33 modules a side here and 37 in core at level M — core encodes the whole value in one mode | Yes | No |
+| **A theme entry of its own**: theme.components.GfQRCode and the static classes mantine-GfQRCode-* reach this component alone — theme.components.QRCode and mantine-QRCode-* reach both, so core has no entry of its own when both are used | Yes | No |
+| **Works with any Mantine 9**: Peer dependency @mantine/core >=9.0.0 — core QRCode needs Mantine 9.9 or later | Yes | No |
+| **Typed polymorphic root**: component and renderRoot change the root element in both. Here the root's props follow the element, so component="a" accepts href for a link that opens the encoded URL — in core the props stay those of a div, so a link goes through renderRoot | Yes | No |
+| **Error correction and capacity**: errorCorrectionLevel L, M, Q or H, M by default, in both. Both pick the QR version (up to 40) automatically and have the same limits, for ordinary text from 2,953 bytes at L to 1,273 at H (mixed content can go further here, see Compact codes); a longer value renders an empty code | Yes | Yes |
+| **Quiet zone**: quietZone here, a non-negative number of modules, 1 by default — margin in core, 4 modules (the minimum in the QR specification) by default | Yes | Yes |
+| **Colors and background**: color takes a theme key (blue, blue.7) or any CSS color in both, dark by default here and black in core. background here takes a theme key, a CSS color or transparent and is drawn inside the SVG, so exports keep it — in core the bg style prop colors the root. White by default in both | Yes | Yes |
+| **Rounded corners**: radius here takes a theme radius and clips the code's box — in core the bdrs style prop rounds the root | Yes | Yes |
+| **Logo in the center**: Both: logo takes any React node, an icon, an Avatar or another element, in a box over the SVG. Here image also takes the URL of an image drawn inside the SVG, which exports keep. Both recommend errorCorrectionLevel="H" with a logo | Yes | Yes |
+| **Styles API**: Both: root, svg and logo, with classNames, styles, vars, attributes and unstyled, and the static classes mantine-QRCode-*. Six more selectors here (see above) | Yes | Yes |
+| **attributes prop**: The Styles API attributes prop sets attributes on inner elements in both, e.g. aria-hidden on the SVG of a decorative code | Yes | Yes |
+| **Server-side rendering**: Both draw the SVG during render, with no effect, so the code is already in the server HTML | Yes | Yes |
+| **Accessible SVG**: Both render the SVG with role="img" and a label, also when there is no code to draw: "QR Code:" and the value here, the value in core | Yes | Yes |
+| **Custom accessible name**: A name of your own for the SVG, e.g. for a Wi-Fi code whose value holds a password: attributes.svg sets aria-label here — in core the aria-label and aria-labelledby props name the SVG, while here they go to the root until the next major | Yes | Yes |
+| **Encoder function**: getQRCodeMatrix here, encodeQR in core: the module matrix as { matrix, size } for a renderer of your own (canvas, gradients), and a RangeError when the value is too long, so it can validate input. Here it keeps the mixed-mode segmentation and has no 'use client' directive | Yes | Yes |
+| **Text with an emoji cut in half**: A lone UTF-16 surrogate, e.g. left by slicing a string in the middle of an emoji, is replaced with U+FFFD and the code renders, in both | Yes | Yes |
+| **Props type**: QRCodeProps and the QRCode.Props namespace type every prop, in both | Yes | Yes |
+| **No extra dependency**: The encoder is part of @mantine/core, about 4 kB gzipped once used — this package depends on qrcode, about 9.6 kB gzipped in a browser bundle | No | Yes |
+
+**When to use which.** Reach for the core `QRCode` for a plain square code with nothing extra to install, on Mantine 9.9 or later. Reach for `QRCode` when the code is part of the design — rounded or dotted modules and corners, a color for each part, a logo cleared from the modules — when users download or copy it as an image, or when the app runs a Mantine 9 version older than 9.9.
+
+**Using both in one app.** The two components share the name `QRCode`, so import this one under another name:
+
+```tsx
+import { QRCode } from '@mantine/core';
+import { QRCode as GfQRCode } from '@gfazioli/mantine-qr-code';
+```
+
+`theme.components.QRCode` reaches both: its `defaultProps`, `classNames`, `styles` and `vars` apply to each, and a default prop that only one of them knows is rendered by the other as an HTML attribute on its root (core's `margin` here; in core this package's `dotStyle`, `cornerStyle`, `quietZone`, `background`, `radius`, `image` and the other `image*` props, with a React unknown-prop warning for the camelCase ones). Keep that entry to the props both share, such as `color` and `errorCorrectionLevel`, and give this package its own under `theme.components.GfQRCode`, which only this component reads, after the shared entry:
+
+```tsx
+import { createTheme } from '@mantine/core';
+
+const theme = createTheme({
+  components: {
+    // Both QR codes
+    QRCode: { defaultProps: { errorCorrectionLevel: 'Q' } },
+    // This one only, and it wins over the shared entry
+    GfQRCode: { defaultProps: { dotStyle: 'dots', cornerStyle: 'dots' } },
+  },
+});
+```
+
+The static classes follow the same split: `.mantine-QRCode-root` and `.mantine-QRCode-svg` match both components, `.mantine-GfQRCode-*` only this one. The CSS variables do not clash (`--qr-code-*` here, `--qr-*` in core).
+
+## Usage
+
+```tsx
+import { QRCode } from '@gfazioli/mantine-qr-code';
+
+function Demo() {
+  return (
+    <QRCode value="https://mantine.dev" />
+  );
+}
+```
+
+## Video tutorial
+
+[Add a QR code to your page](https://www.youtube.com/watch?v=_fy2FIy5T60): Install QR Code, put a code on the page of a walk so that it opens on a phone, give it the quiet zone a dark panel needs, turn its squares into dots in a color of your theme, add a logo with the error correction level that keeps it readable, name it for screen readers, hide it on phones, and download it as a PNG to print.
+
+## Sizes
+
+`size` takes a preset from `xs` to `xl` (80, 120, 160, 200 and 256px; `md` by default), a number in pixels or any CSS value, such as `clamp(120px, 36vw, 160px)` for a code that shrinks on small screens:
+
+```tsx
+import { Group, Stack, Text } from '@mantine/core';
+import { QRCode } from '@gfazioli/mantine-qr-code';
+
+const SIZES = [
+  { size: 'xs', px: 80 },
+  { size: 'sm', px: 120 },
+  { size: 'md', px: 160 },
+  { size: 'lg', px: 200 },
+] as const;
+
+function Demo() {
+  return (
+    <Group justify="center" align="flex-end">
+      {SIZES.map(({ size, px }) => (
+        <Stack key={size} align="center" gap="xs">
+          <QRCode value="https://mantine.dev" size={size} quietZone={2} />
+          <Text size="xs">
+            {size} · {px}px
+          </Text>
+        </Stack>
+      ))}
+    </Group>
+  );
+}
+```
+
+## Configurator
+
+Explore all available props and see the component in action:
+
+```tsx
+import { QRCode } from '@gfazioli/mantine-qr-code';
+function Demo() {
+  return (
+    <QRCode
+      value="https://mantine.dev"
+      radius="lg"
+      dotStyle="dots"
+      cornerStyle="dots"
+      errorCorrectionLevel="H"
+      quietZone={2}
+      image="https://gfazioli.github.io/mantine-qr-code/qr-mark.svg"
+      imageRadius="xl"
+    />
+  );
+}
+```
+
+## Colors
+
+`color` and `background` take a theme color, with or without a shade, or any CSS color. Keep a high contrast between `color` and `background`, with dark modules on a light background. A theme key without a shade, such as `red`, resolves to a different shade in each color scheme: write a shade, such as `red.9`, for a fixed color.
+
+```tsx
+import { SimpleGrid } from '@mantine/core';
+import { QRCode } from '@gfazioli/mantine-qr-code';
+
+// A dark shade on its own tint: at least 4.5 : 1 in both color schemes
+const COLORS = ['blue', 'grape', 'teal', 'red', 'violet', 'cyan'];
+
+function Demo() {
+  return (
+    <SimpleGrid cols={{ base: 2, sm: 3 }} spacing={{ base: 'sm', sm: 'lg' }}>
+      {COLORS.map((color) => (
+        <QRCode
+          key={color}
+          value="https://mantine.dev"
+          size="clamp(120px, 36vw, 160px)"
+          color={`${color}.9`}
+          background={`${color}.0`}
+          quietZone={2}
+          radius="sm"
+        />
+      ))}
+    </SimpleGrid>
+  );
+}
+```
+
+## Quiet zone
+
+The quiet zone is the light margin around the code, in modules: `quietZone` takes a non-negative number, whole or fractional, `1` by default. The QR specification asks for a quiet zone of 4 modules. The default, 1, relies on a light page around the code: use `quietZone={4}` on dark or busy surfaces and for print. A negative value renders like `0`, and a value that is not a finite number like the default.
+
+## Dark color scheme
+
+The code is a light tile in both color schemes on purpose: most scanners expect dark modules on a light background. On a dark surface the tile is the only light margin around the code, so give it `quietZone={4}`, the minimum in the QR specification, and if you like a `radius`:
+
+```tsx
+import { Group, Paper, Stack, Text } from '@mantine/core';
+import { QRCode } from '@gfazioli/mantine-qr-code';
+
+function Demo() {
+  return (
+    <Paper bg="dark.7" p="xl" radius="md">
+      <Group justify="center" align="flex-end" gap="xl">
+        <Stack align="center" gap="xs">
+          <QRCode value="https://mantine.dev" />
+          <Text size="xs" c="dark.1">
+            Default: 1 module
+          </Text>
+        </Stack>
+        <Stack align="center" gap="xs">
+          <QRCode value="https://mantine.dev" quietZone={4} radius="md" />
+          <Text size="xs" c="dark.1">
+            {'quietZone={4}'}
+          </Text>
+        </Stack>
+      </Group>
+    </Paper>
+  );
+}
+```
+
+A white tile can glare on a dark page. `color` and `background` pass any CSS color through, `light-dark()` included, so the tile can dim with the scheme while the modules stay dark:
+
+```tsx
+import { QRCode } from '@gfazioli/mantine-qr-code';
+
+function Demo() {
+  return (
+    <QRCode
+      value="https://mantine.dev"
+      quietZone={4}
+      radius="md"
+      background="light-dark(var(--mantine-color-white), var(--mantine-color-gray-3))"
+    />
+  );
+}
+```
+
+`color="bright"` with `background="transparent"` follows the scheme too, but in the dark scheme it draws light modules on a dark background, which not every scanner reads. Exports read the colors at the moment of the call, so a scheme-aware code exports in the colors of the current scheme.
+
+## Gallery
+
+Dot and corner styles, colors, a radius and an image combine. Six looks, each still a code that scans:
+
+```tsx
+import { SimpleGrid, Stack, Text } from '@mantine/core';
+import { QRCode } from '@gfazioli/mantine-qr-code';
+
+const SIZE = 'clamp(120px, 36vw, 160px)';
+
+function Look({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <Stack align="center" gap="xs">
+      {children}
+      <Text size="xs">{label}</Text>
+    </Stack>
+  );
+}
+
+function Demo() {
+  return (
+    <SimpleGrid cols={{ base: 2, sm: 3 }} spacing={{ base: 'sm', sm: 'lg' }}>
+      <Look label="Classic">
+        <QRCode value="https://mantine.dev" size={SIZE} quietZone={2} />
+      </Look>
+      <Look label="Rounded">
+        <QRCode
+          value="https://mantine.dev"
+          size={SIZE}
+          quietZone={2}
+          dotStyle="rounded"
+          cornerStyle="rounded"
+        />
+      </Look>
+      <Look label="Dots">
+        <QRCode value="https://mantine.dev" size={SIZE} quietZone={2} dotStyle="dots" cornerStyle="dots" />
+      </Look>
+      <Look label="Tinted">
+        <QRCode
+          value="https://mantine.dev"
+          size={SIZE}
+          quietZone={2}
+          color="blue.9"
+          background="blue.0"
+          radius="md"
+        />
+      </Look>
+      <Look label="Two-tone">
+        <QRCode
+          value="https://mantine.dev"
+          size={SIZE}
+          quietZone={2}
+          color="dark.9"
+          styles={{ finderInner: { fill: 'var(--mantine-color-blue-8)' } }}
+        />
+      </Look>
+      <Look label="Badge">
+        <QRCode
+          value="https://mantine.dev"
+          size={SIZE}
+          quietZone={2}
+          dotStyle="dots"
+          cornerStyle="dots"
+          radius="xl"
+          background="gray.1"
+          image="https://gfazioli.github.io/mantine-qr-code/qr-mark.svg"
+          imageRadius="xl"
+          errorCorrectionLevel="H"
+        />
+      </Look>
+    </SimpleGrid>
+  );
+}
+```
+
+## Dot styles
+
+Control the appearance of data modules with the `dotStyle` prop:
+
+```tsx
+import { Group, Stack, Text } from '@mantine/core';
+import { QRCode } from '@gfazioli/mantine-qr-code';
+
+function Demo() {
+  return (
+    <Group justify="center">
+      <Stack align="center" gap="xs">
+        <QRCode value="https://mantine.dev" dotStyle="square" size="lg" quietZone={2} />
+        <Text size="xs">Square</Text>
+      </Stack>
+      <Stack align="center" gap="xs">
+        <QRCode value="https://mantine.dev" dotStyle="rounded" size="lg" quietZone={2} />
+        <Text size="xs">Rounded</Text>
+      </Stack>
+      <Stack align="center" gap="xs">
+        <QRCode value="https://mantine.dev" dotStyle="dots" size="lg" quietZone={2} />
+        <Text size="xs">Dots</Text>
+      </Stack>
+    </Group>
+  );
+}
+```
+
+## Corner styles
+
+Customize the three finder patterns (corners) with the `cornerStyle` prop:
+
+```tsx
+import { Group, Stack, Text } from '@mantine/core';
+import { QRCode } from '@gfazioli/mantine-qr-code';
+
+function Demo() {
+  return (
+    <Group justify="center">
+      <Stack align="center" gap="xs">
+        <QRCode value="https://mantine.dev" cornerStyle="square" size="lg" quietZone={2} />
+        <Text size="xs">Square</Text>
+      </Stack>
+      <Stack align="center" gap="xs">
+        <QRCode value="https://mantine.dev" cornerStyle="rounded" size="lg" quietZone={2} />
+        <Text size="xs">Rounded</Text>
+      </Stack>
+      <Stack align="center" gap="xs">
+        <QRCode value="https://mantine.dev" cornerStyle="dots" size="lg" quietZone={2} />
+        <Text size="xs">Dots</Text>
+      </Stack>
+    </Group>
+  );
+}
+```
+
+## Error correction
+
+QR codes support four error correction levels. Higher levels allow more damage tolerance but produce denser codes:
+
+```tsx
+import { Group, Stack, Text } from '@mantine/core';
+import { QRCode } from '@gfazioli/mantine-qr-code';
+
+function Demo() {
+  return (
+    <Group justify="center">
+      {(['L', 'M', 'Q', 'H'] as const).map((level) => (
+        <Stack key={level} align="center" gap="xs">
+          <QRCode value="https://mantine.dev" errorCorrectionLevel={level} size="sm" quietZone={2} />
+          <Text size="xs">{level} ({level === 'L' ? '7%' : level === 'M' ? '15%' : level === 'Q' ? '25%' : '30%'})</Text>
+        </Stack>
+      ))}
+    </Group>
+  );
+}
+```
+
+## Capacity
+
+For text stored as bytes, a code holds up to 2,953 bytes at `L`, 2,331 at `M`, 1,663 at `Q` and 1,273 at `H`, and a character outside ASCII takes 2 to 4 bytes. Digits and capitals alone fit more, and a value that mixes them with text is split into segments (see Compact codes in the comparison above). A longer value renders an empty code: the root gets `data-empty`, and the SVG keeps `role="img"` and its name. To check a value before rendering it, use `getQRCodeMatrix`, below.
+
+## Encoder and validation
+
+`getQRCodeMatrix(value, { errorCorrectionLevel })` returns the matrix the component draws, `{ matrix, size }`: rows of booleans, `true` for a dark module, quiet zone excluded. It has the same shape as core's `encodeQR`, so code moves either way, and it applies the component's own input clean-up, so a value gives the same code here as in the component. Use it to draw the code yourself (canvas, gradients, animation) or to validate input: it throws a `RangeError` when the value does not fit at the given level, and an `Error` for an empty string, which core's `encodeQR` encodes as a version 1 code instead. The encoder has no `'use client'` directive, so server code can call it too.
+
+```tsx
+import { useState } from 'react';
+import { Button, Group, Stack, Text, Textarea } from '@mantine/core';
+import { getQRCodeMatrix, QRCode } from '@gfazioli/mantine-qr-code';
+
+function check(value: string) {
+  if (!value) {
+    return { fits: false, message: 'Type something to encode' };
+  }
+  try {
+    const { size } = getQRCodeMatrix(value, { errorCorrectionLevel: 'H' });
+    return { fits: true, message: `${value.length} characters, ${size} × ${size} modules` };
+  } catch (error) {
+    if (error instanceof RangeError) {
+      return { fits: false, message: 'Too long for a QR code at level H' };
+    }
+    throw error;
+  }
+}
+
+function Demo() {
+  const [value, setValue] = useState('https://mantine.dev');
+  const { fits, message } = check(value);
+
+  return (
+    <Group justify="center" align="flex-start" gap="xl">
+      <QRCode value={value} errorCorrectionLevel="H" quietZone={2} />
+      <Stack w={320} maw="100%">
+        <Textarea
+          label="Value"
+          autosize
+          minRows={2}
+          maxRows={5}
+          value={value}
+          onChange={(event) => setValue(event.currentTarget.value)}
+        />
+        <Text size="sm" c={fits ? 'dimmed' : 'red'}>
+          {message}
+        </Text>
+        <Group justify="space-between">
+          <Button variant="light" onClick={() => setValue('x'.repeat(1300))}>
+            Try 1,300 characters
+          </Button>
+          <Button disabled={!fits}>Save</Button>
+        </Group>
+      </Stack>
+    </Group>
+  );
+}
+```
+
+## Image overlay
+
+Add a logo or image at the center of the QR code. It is drawn inside the SVG, so exports keep it. Use `errorCorrectionLevel="H"` for best results when overlaying images:
+
+```tsx
+import { Group, Stack, Text } from '@mantine/core';
+import { QRCode } from '@gfazioli/mantine-qr-code';
+
+function Demo() {
+  return (
+    <Group justify="center">
+      <Stack align="center" gap="xs">
+        <QRCode
+          value="https://mantine.dev"
+          size="lg"
+          quietZone={2}
+          image="https://gfazioli.github.io/mantine-qr-code/qr-mark.svg"
+          errorCorrectionLevel="H"
+        />
+        <Text size="xs">Excavated (default)</Text>
+      </Stack>
+      <Stack align="center" gap="xs">
+        <QRCode
+          value="https://mantine.dev"
+          size="lg"
+          quietZone={2}
+          image="https://gfazioli.github.io/mantine-qr-code/qr-mark.svg"
+          errorCorrectionLevel="H"
+          imageExcavate={false}
+        />
+        <Text size="xs">imageExcavate={'{false}'}</Text>
+      </Stack>
+      <Stack align="center" gap="xs">
+        <QRCode
+          value="https://mantine.dev"
+          size="lg"
+          quietZone={2}
+          image="https://gfazioli.github.io/mantine-qr-code/qr-mark.svg"
+          errorCorrectionLevel="H"
+          imagePadding={2}
+          imageRadius="xl"
+        />
+        <Text size="xs">imagePadding={'{2}'} + imageRadius="xl"</Text>
+      </Stack>
+    </Group>
+  );
+}
+```
+
+- `imageSize` (default `0.2`): the image side as a fraction of the QR code, quiet zone excluded. Keep it small enough for the error correction level to recover the modules it hides.
+- `imagePadding` (default `1`): the clearance around the image, in modules. The cleared area spans an odd number of whole modules so it stays centered, so the clearance can differ from `imagePadding` by up to half a module.
+- `imageExcavate` (default `true`): removes the modules behind the image and its padding. Set it to `false` to draw the image over the modules instead.
+- `imageRadius`: the image's corner radius, laid out on a 64px square and scaled with the image, so it looks the same at any QR size and payload. `md` rounds the image as it rounds a 64px box and `xl` makes it a circle. A number is in pixels on that square, a percentage is of the image side. Without it the image keeps square corners.
+
+```tsx
+import { Group, Stack, Text } from '@mantine/core';
+import { QRCode } from '@gfazioli/mantine-qr-code';
+
+function Demo() {
+  return (
+    <Group justify="center">
+      {['xs', 'md', 'lg', 'xl'].map((radius) => (
+        <Stack key={radius} align="center" gap="xs">
+          <QRCode
+            value="https://mantine.dev"
+            size="sm"
+            quietZone={2}
+            image="https://gfazioli.github.io/mantine-qr-code/qr-mark.svg"
+            errorCorrectionLevel="H"
+            imageSize={0.3}
+            imageRadius={radius}
+          />
+          <Text size="xs">{radius}</Text>
+        </Stack>
+      ))}
+    </Group>
+  );
+}
+```
+
+## Logo
+
+`logo` takes any React node, such as an SVG component, an icon, an `Avatar` or a `ThemeIcon`, and centers it over the code with the geometry of `image`: `imageSize`, `imagePadding`, `imageExcavate` and `imageRadius` apply to it the same way. A direct `img` or `svg` child fills the box; a component with a size of its own, such as `ThemeIcon` or `Avatar`, takes `size="100%"`. The box ignores the pointer (`pointer-events: none`), so a link inside it cannot be clicked. It is an HTML element after the SVG, with the `logo` selector, so it is not part of exports: use `image` for a logo that must appear in downloaded files. When both are set, `image` is rendered and `logo` is ignored.
+
+```tsx
+import { Group, Stack, Text, ThemeIcon } from '@mantine/core';
+import { MantineLogo } from '@mantinex/mantine-logo';
+import { IconWifi } from '@tabler/icons-react';
+import { QRCode } from '@gfazioli/mantine-qr-code';
+
+function Demo() {
+  return (
+    <Group justify="center">
+      <Stack align="center" gap="xs">
+        <QRCode
+          value="https://mantine.dev"
+          size="lg"
+          quietZone={2}
+          errorCorrectionLevel="H"
+          logo={<MantineLogo type="mark" size="100%" />}
+        />
+        <Text size="xs">An SVG component</Text>
+      </Stack>
+      <Stack align="center" gap="xs">
+        <QRCode
+          value="WIFI:T:WPA;S:MyNetwork;P:MyPassword;;"
+          size="lg"
+          quietZone={2}
+          errorCorrectionLevel="H"
+          logo={
+            <ThemeIcon size="100%" radius="xl" color="blue.8">
+              <IconWifi size="65%" />
+            </ThemeIcon>
+          }
+        />
+        <Text size="xs">A ThemeIcon</Text>
+      </Stack>
+    </Group>
+  );
+}
+```
+
+## Download
+
+Use the `useQRCodeDownload` hook to download the QR code as SVG, PNG, JPEG or WebP, or to copy it to the clipboard:
+
+- its options set the defaults for every call: `format` (`png`), `fileName` (`qrcode`), `size` and `scale`;
+- `size` is the side of the output in pixels: the canvas of PNG, JPEG and WebP, and the `width` and `height` of an SVG. Without it, raster files are `scale` pixels per module (`4`) and an SVG has only its `viewBox`. When `size` is not a multiple of the code's side in modules, module edges fall between pixels and are antialiased; `scale` keeps whole pixels per module. A call's `size` wins over its `scale`, which wins over the hook's `size`, then the hook's `scale`;
+- `download()` takes the same options for one download. Its promise resolves once the file is handed to the browser, and rejects when the image cannot be encoded;
+- `copy()` writes a PNG to the clipboard, at the same `size` or `scale`. It needs a secure context (HTTPS) and a browser with the Clipboard API, and its promise rejects when either is missing or the write is denied;
+- `getDataUrl()` returns the image as a data URL instead of downloading it.
+
+Exports write what the browser renders. Fills and strokes become plain colors, so a fill set with `classNames` or `styles`, a theme variable or a `light-dark()` color all reach the file, in the colors of the current color scheme. Opacity and a CSS `filter` carry over too, and elements hidden with `display: none` are left out. Other CSS, such as a `transform` or a blend mode, does not travel. The exported SVG has no `class` attribute, and a `style` attribute only where a filter needs it. An image overlay is fetched and embedded in the export, so it must come from the same origin or a server that allows cross-origin requests (CORS), or be passed as a data URL. When it cannot be fetched, PNG, JPEG and WebP leave the image out and SVG keeps its URL. A `logo` node is not part of exports. With `background="transparent"`, PNG, WebP and SVG stay transparent, while JPEG, which has no transparency, gets a white background:
+
+`Demo.tsx`:
+
+```tsx
+import { useState } from 'react';
+import { IconAlertTriangle, IconCheck, IconCopy, IconDownload } from '@tabler/icons-react';
+import { Box, Button, Code, Group, SegmentedControl, Stack, Switch, Text } from '@mantine/core';
+import {
+  getQRCodeMatrix,
+  QRCode,
+  useQRCodeDownload,
+  type QRCodeDownloadFormat,
+} from '@gfazioli/mantine-qr-code';
+import classes from './Demo.module.css';
+
+const VALUE = 'https://mantine.dev';
+// The code's side in modules: the matrix plus the default quiet zone of 1 on each side
+const SIDE = getQRCodeMatrix(VALUE, { errorCorrectionLevel: 'H' }).size + 4;
+
+const FORMATS = [
+  { value: 'svg', label: 'SVG' },
+  { value: 'png', label: 'PNG' },
+  { value: 'jpeg', label: 'JPEG' },
+  { value: 'webp', label: 'WebP' },
+];
+const SIZES = ['512', '1024', '2048'].map((value) => ({ value, label: `${value} px` }));
+
+type Status = 'idle' | 'pending' | 'done' | 'error';
+
+function useStatus() {
+  const [status, setStatus] = useState<Status>('idle');
+  const run = async (action: () => Promise<void>) => {
+    setStatus('pending');
+    try {
+      await action();
+      setStatus('done');
+    } catch {
+      setStatus('error');
+    }
+    setTimeout(() => setStatus('idle'), 2000);
+  };
+  return [status, run] as const;
+}
+
+function Demo() {
+  const [format, setFormat] = useState<QRCodeDownloadFormat>('png');
+  const [size, setSize] = useState('1024');
+  const [transparent, setTransparent] = useState(false);
+  const [downloadStatus, runDownload] = useStatus();
+  const [copyStatus, runCopy] = useStatus();
+  const { ref, download, copy } = useQRCodeDownload({ fileName: 'my-qr-code' });
+
+  const px = Number(size);
+  const isTransparent = transparent && format !== 'jpeg';
+
+  return (
+    <Group align="center" justify="center" gap="xl" wrap="nowrap" className={classes.root}>
+      <Box className={classes.checker} bdrs="sm" display="flex">
+        <QRCode
+          ref={ref}
+          value={VALUE}
+          size="xl"
+          radius="sm"
+          quietZone={2}
+          errorCorrectionLevel="H"
+          image="https://gfazioli.github.io/mantine-qr-code/qr-mark.svg"
+          background={isTransparent ? 'transparent' : 'white'}
+        />
+      </Box>
+      <Stack gap="md" w={{ base: '100%', sm: 380 }} maw={380}>
+        <SegmentedControl
+          fullWidth
+          aria-label="Format"
+          data={FORMATS}
+          value={format}
+          onChange={(value) => setFormat(value as QRCodeDownloadFormat)}
+        />
+        <div>
+          <SegmentedControl
+            fullWidth
+            aria-label="Size in pixels"
+            data={SIZES}
+            value={size}
+            onChange={setSize}
+          />
+          <Text size="xs" c="dimmed" mt={4}>
+            {(px / SIDE).toFixed(1)} px per module
+          </Text>
+        </div>
+        <Switch
+          label="Transparent background"
+          description="JPEG has no transparency: the file gets a white background."
+          checked={transparent}
+          disabled={format === 'jpeg'}
+          onChange={(event) => setTransparent(event.currentTarget.checked)}
+        />
+        <Code>
+          my-qr-code.{format} · {px} × {px} px
+        </Code>
+        <Group grow gap="sm" aria-live="polite">
+          <Button
+            loading={downloadStatus === 'pending'}
+            variant={downloadStatus === 'error' ? 'light' : 'filled'}
+            color={downloadStatus === 'error' ? 'red' : undefined}
+            leftSection={
+              downloadStatus === 'done' ? (
+                <IconCheck size={16} />
+              ) : downloadStatus === 'error' ? (
+                <IconAlertTriangle size={16} />
+              ) : (
+                <IconDownload size={16} />
+              )
+            }
+            onClick={() => runDownload(() => download({ format, size: px }))}
+          >
+            {downloadStatus === 'done'
+              ? 'Downloaded'
+              : downloadStatus === 'error'
+                ? 'Download failed'
+                : 'Download'}
+          </Button>
+          <Button
+            variant="light"
+            disabled={copyStatus === 'pending'}
+            color={copyStatus === 'error' ? 'red' : undefined}
+            leftSection={
+              copyStatus === 'done' ? (
+                <IconCheck size={16} />
+              ) : copyStatus === 'error' ? (
+                <IconAlertTriangle size={16} />
+              ) : (
+                <IconCopy size={16} />
+              )
+            }
+            onClick={() => runCopy(() => copy({ size: px }))}
+          >
+            {copyStatus === 'done' ? 'Copied' : copyStatus === 'error' ? 'Copy failed' : 'Copy PNG'}
+          </Button>
+        </Group>
+      </Stack>
+    </Group>
+  );
+}
+```
+
+`Demo.module.css`:
+
+```scss
+.checker {
+  background: repeating-conic-gradient(
+      var(--mantine-color-gray-3) 0 25%,
+      var(--mantine-color-white) 0 50%
+    )
+    0 0 / 8px 8px;
+}
+
+.root {
+  @mixin smaller-than $mantine-breakpoint-sm {
+    flex-direction: column;
+  }
+}
+```
+
+## Accessibility
+
+The SVG has `role="img"` and the name `QR Code:` followed by the value, also when there is no code to draw (`QR Code` alone for an empty value). A screen reader reads the whole value, a long URL or a Wi-Fi string with its password, so give the code a name of its own through `attributes`:
+
+```tsx
+<QRCode
+  value="WIFI:T:WPA;S:MyNetwork;P:MyPassword;;"
+  attributes={{ svg: { 'aria-label': 'Wi-Fi network MyNetwork' } }}
+/>
+```
+
+A decorative code, shown next to the same link as text, can be hidden from screen readers:
+
+```tsx
+<QRCode value="https://mantine.dev" attributes={{ svg: { 'aria-hidden': true } }} />
+```
+
+The `aria-label` and `aria-labelledby` props still go to the root element, as in earlier 2.x versions. The next major version moves them to the SVG; until then, `attributes.svg` names the code.
+
+## Styles API
+
+`QRCode` supports [Styles API](https://mantine.dev/styles/styles-api/), you can add styles to any inner element of the component with `classNames` prop. Follow [Styles API](https://mantine.dev/styles/styles-api/) documentation to learn more. The `attributes` prop sets attributes on the same inner elements.
+
+```tsx
+import { QRCode } from "@gfazioli/mantine-qr-code";
+
+function Demo() {
+  return (
+    <QRCode value="https://mantine.dev" size="xl" quietZone={2} />
+  );
+}
+```
+
+The theme reaches this component under two names: `theme.components.QRCode`, shared with Mantine's core `QRCode`, and `theme.components.GfQRCode`, read after it, which reaches this one alone. Every element carries both static classes, such as `mantine-QRCode-root` and `mantine-GfQRCode-root`.
+
+### Two-tone finder patterns
+
+Each part of the code has its own selector, so the finder patterns can take an accent the modules do not. Keep the accent dark: `blue.8` is 5.0 : 1 on white, and the finder centers are what scanners lock onto. Exports keep both tones.
+
+`Demo.tsx`:
+
+```tsx
+import { QRCode } from '@gfazioli/mantine-qr-code';
+import classes from './Demo.module.css';
+
+function Demo() {
+  return (
+    <QRCode
+      value="https://mantine.dev"
+      size="lg"
+      quietZone={2}
+      color="dark.9"
+      classNames={{ finderInner: classes.finderInner }}
+    />
+  );
+}
+```
+
+`Demo.module.css`:
+
+```scss
+.finderInner {
+  fill: var(--mantine-color-blue-8);
+}
+```
+
+## Use cases
+
+QR codes can encode various data types including URLs, WiFi credentials, and contact information:
+
+```tsx
+import { Group, Stack, Text } from '@mantine/core';
+import { QRCode } from '@gfazioli/mantine-qr-code';
+
+function Demo() {
+  return (
+    <Group justify="center">
+      <Stack align="center" gap="xs">
+        <QRCode
+          value="https://mantine.dev"
+          size="lg"
+          quietZone={2}
+          dotStyle="rounded"
+          cornerStyle="rounded"
+        />
+        <Text size="xs">URL</Text>
+      </Stack>
+      <Stack align="center" gap="xs">
+        <QRCode
+          value="WIFI:T:WPA;S:MyNetwork;P:MyPassword;;"
+          size="lg"
+          quietZone={2}
+          dotStyle="dots"
+          cornerStyle="dots"
+          color="blue.9"
+        />
+        <Text size="xs">WiFi</Text>
+      </Stack>
+      <Stack align="center" gap="xs">
+        <QRCode
+          value={
+            'BEGIN:VCARD\nVERSION:3.0\nFN:John Doe\nTEL:+1234567890\nEMAIL:john@example.com\nEND:VCARD'
+          }
+          size="lg"
+          quietZone={2}
+          color="teal.9"
+          errorCorrectionLevel="H"
+        />
+        <Text size="xs">vCard</Text>
+      </Stack>
+    </Group>
+  );
+}
+```
+
+## Props
+
+### QRCode props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `background` | `DefaultMantineColor \| "transparent"` | `'white'` | Background color from Mantine theme, or 'transparent' |
+| `color` | `MantineColor` | `'dark'` | Module (foreground) color from Mantine theme |
+| `cornerStyle` | `CornerStyle` | `'square'` | Finder pattern (corner) style |
+| `dotStyle` | `DotStyle` | `'square'` | Data module style |
+| `errorCorrectionLevel` | `QRCodeErrorCorrectionLevel` | `'M'` | Error correction level: L (7%), M (15%), Q (25%), H (30%) |
+| `image` | `string` | - | URL of an image/logo to overlay at center, drawn inside the SVG and included in exports |
+| `imageExcavate` | `boolean` | `true` | Remove QR modules behind the image or logo |
+| `imagePadding` | `number` | `1` | Clearance around the image or logo in modules, within half a module so the cleared area stays centred |
+| `imageRadius` | `MantineRadius` | - | Border radius of the center image or logo, as on a 64px square, scaled with it; a percentage is of its side |
+| `imageSize` | `number` | `0.2` | Image or logo side as a fraction of the QR code side, quiet zone excluded (0-1) |
+| `logo` | `React.ReactNode` | - | Any React node (an icon, an Avatar, an inline SVG) drawn at center over the cleared area; ignored when `image` is set, and not included in exports |
+| `quietZone` | `number` | `1` | Quiet zone around the code, a non-negative number of modules. The QR specification asks for 4; the default, 1, relies on a light page around the code |
+| `radius` | `MantineRadius \| number` | - | Border radius of the outer container |
+| `size` | `number \| MantineSize \| (string & {})` | `'md'` | QR code size |
+| `value` | `string` | required | Data to encode in the QR code (URL, text, etc.) |
+
+## Styles API reference
+
+### QRCode Styles API reference
+
+**QRCode selectors**
+
+| Selector | Static selector | Description |
+| --- | --- | --- |
+| root | `.mantine-QRCode-root` | Root element (container) |
+| svg | `.mantine-QRCode-svg` | SVG element |
+| background | `.mantine-QRCode-background` | Background rect element |
+| modules | `.mantine-QRCode-modules` | Combined path of all data modules |
+| finderPattern | `.mantine-QRCode-finderPattern` | Group element for each finder pattern |
+| finderOuter | `.mantine-QRCode-finderOuter` | Outer ring path of finder pattern |
+| finderInner | `.mantine-QRCode-finderInner` | Inner square path of finder pattern |
+| image | `.mantine-QRCode-image` | Center image overlay element |
+| logo | `.mantine-QRCode-logo` | Center logo element, an HTML box after the SVG that holds the logo node |
+
+**QRCode CSS variables**
+
+| Selector | Variable | Description |
+| --- | --- | --- |
+| root | `--qr-code-size` | Controls QR code width and height |
+| root | `--qr-code-radius` | Controls border radius of the container |
+| root | `--qr-code-color` | Controls foreground (module) color |
+| root | `--qr-code-background` | Controls background color |
+
+**QRCode data attributes**
+
+| Selector | Attribute | Condition | Value |
+| --- | --- | --- | --- |
+| root | `data-empty` | There is no code to draw: an empty value, or a value too long for a QR code | - |
+| root | `data-with-logo` | A logo node is rendered (logo set, image not set) | - |

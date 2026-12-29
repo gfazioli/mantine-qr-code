@@ -20,7 +20,13 @@ import React, { useMemo } from 'react';
 import { dotPath, type DotStyle } from './lib/dot-shapes';
 import { finderPatternPaths, type CornerStyle } from './lib/finder-shapes';
 import { generateQRMatrix, isFinderPattern } from './lib/qr-encoder';
-import { getExcavationBounds, getImageClipRadius, getLogoRadius, getQuietZone } from './lib/utils';
+import {
+  getExcavationBounds,
+  getImageClipRadius,
+  getLogoRadius,
+  getQuietZone,
+  getRadiusInsetCss,
+} from './lib/utils';
 import classes from './QRCode.module.css';
 
 export type QRCodeErrorCorrectionLevel = 'L' | 'M' | 'Q' | 'H';
@@ -86,6 +92,9 @@ export interface QRCodeBaseProps {
 
   /** Remove QR modules behind the image or logo */
   imageExcavate?: boolean;
+
+  /** Shrink the code inside a rounded box just enough that `radius` never cuts finder corners. The box keeps its size. Off by default */
+  radiusInset?: boolean;
 }
 
 export interface QRCodeProps
@@ -110,6 +119,7 @@ const defaultProps: Partial<QRCodeBaseProps> = {
   imageSize: 0.2,
   imagePadding: 1,
   imageExcavate: true,
+  radiusInset: false,
 };
 
 const varsResolver = createVarsResolver<QRCodeFactory>((theme, props) => {
@@ -168,6 +178,7 @@ export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {
     imageRadius,
     imagePadding,
     imageExcavate,
+    radiusInset,
     ...others
   } = props;
 
@@ -292,12 +303,19 @@ export const QRCode = polymorphicFactory<QRCodeFactory>((_props) => {
   ]);
 
   const showLogo = withLogo && !!svgContent;
+  const qz = getQuietZone(quietZone);
+  const radiusInsetActive = Boolean(radiusInset && radius !== undefined && svgContent && qrData);
+  const radiusInsetStyle = radiusInsetActive
+    ? ({
+        '--qr-code-inset': getRadiusInsetCss(radius!, qrData!.size, qz),
+      } as React.CSSProperties)
+    : undefined;
 
   return (
     <Box
-      {...getStyles('root')}
+      {...getStyles('root', { style: radiusInsetStyle })}
       {...others}
-      mod={[{ empty: !svgContent, 'with-logo': showLogo }, mod]}
+      mod={[{ empty: !svgContent, 'with-logo': showLogo, 'radius-inset': radiusInsetActive }, mod]}
     >
       {/* `attributes.svg` comes after the fixed attributes, so it can also set `aria-hidden` or
           override `role` and `aria-label`. The empty code keeps its role and name. */}

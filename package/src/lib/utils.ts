@@ -72,3 +72,36 @@ export function getLogoRadius(
 export function getQuietZone(quietZone: number | undefined): number {
   return quietZone !== undefined && Number.isFinite(quietZone) ? Math.max(0, quietZone) : 1;
 }
+
+/**
+ * Padding that keeps a rounded root from cutting finder corners, in CSS pixels.
+ * A corner of radius `R` reaches `R × (1 − 1/√2) ≈ 0.2929 × R` into the box along the diagonal.
+ * With size `S`, matrix side `M` and quiet zone `Q` (so the viewBox has `U = M + 2Q` modules),
+ * the padding `p` that makes the quiet zone after padding cover that reach is
+ * `p = (0.2929 × R × U − Q × S) / M`, floored at 0.
+ */
+export function computeRadiusInsetPx(
+  radiusPx: number,
+  sizePx: number,
+  matrixSize: number,
+  quietZone: number
+): number {
+  const U = matrixSize + 2 * quietZone;
+  return Math.max(0, (0.2929 * radiusPx * U - quietZone * sizePx) / matrixSize);
+}
+
+/**
+ * The CSS value for `--qr-code-inset` when `radiusInset` is on: same formula as
+ * `computeRadiusInsetPx`, with `var(--qr-code-size)` for the rendered size.
+ */
+export function getRadiusInsetCss(
+  radius: Parameters<typeof getRadius>[0],
+  matrixSize: number,
+  quietZone: number
+): string {
+  const resolved = getRadius(radius) ?? '0px';
+  const U = matrixSize + 2 * quietZone;
+  const percent = resolved.match(/^([\d.]+)%$/);
+  const R = percent ? `calc(var(--qr-code-size) * ${percent[1]} / 100)` : resolved;
+  return `max(0px, calc((${R} * 0.2929 * ${U} - ${quietZone} * var(--qr-code-size)) / ${matrixSize}))`;
+}

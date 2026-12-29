@@ -20,7 +20,7 @@ function Demo() {
           color={\`\${color}.9\`}
           background={\`\${color}.0\`}
           quietZone={2}
-          radius="sm"
+          radius="sm" radiusInset
         />
       ))}
     </SimpleGrid>
@@ -43,6 +43,7 @@ function Demo() {
           background={`${color}.0`}
           quietZone={2}
           radius="sm"
+          radiusInset
         />
       ))}
     </SimpleGrid>

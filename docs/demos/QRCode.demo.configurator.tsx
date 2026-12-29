@@ -51,6 +51,12 @@ export const configurator: MantineDemo = {
       libraryValue: null,
     },
     {
+      type: 'boolean',
+      prop: 'radiusInset',
+      initialValue: true,
+      libraryValue: false,
+    },
+    {
       type: 'segmented',
       prop: 'dotStyle',
       initialValue: 'dots',

@@ -43,7 +43,7 @@ function Demo() {
           quietZone={2}
           color="blue.9"
           background="blue.0"
-          radius="md"
+          radius="md" radiusInset
         />
       </Look>
       <Look label="Two-tone">
@@ -62,7 +62,7 @@ function Demo() {
           quietZone={2}
           dotStyle="dots"
           cornerStyle="dots"
-          radius="xl"
+          radius="xl" radiusInset
           background="gray.1"
           image="${DEMO_IMAGE}"
           imageRadius="xl"
@@ -117,6 +117,7 @@ function Demo() {
           color="blue.9"
           background="blue.0"
           radius="md"
+          radiusInset
         />
       </Look>
       <Look label="Two-tone">
@@ -136,6 +137,7 @@ function Demo() {
           dotStyle="dots"
           cornerStyle="dots"
           radius="xl"
+          radiusInset
           background="gray.1"
           image={DEMO_IMAGE}
           imageRadius="xl"

@@ -17,7 +17,7 @@ function Demo() {
           </Text>
         </Stack>
         <Stack align="center" gap="xs">
-          <QRCode value="https://mantine.dev" quietZone={4} radius="md" />
+          <QRCode value="https://mantine.dev" quietZone={4} radius="md" radiusInset />
           <Text size="xs" c="dark.1">
             {'quietZone={4}'}
           </Text>
@@ -39,7 +39,7 @@ function Demo() {
           </Text>
         </Stack>
         <Stack align="center" gap="xs">
-          <QRCode value="https://mantine.dev" quietZone={4} radius="md" />
+          <QRCode value="https://mantine.dev" quietZone={4} radius="md" radiusInset />
           <Text size="xs" c="dark.1">
             {'quietZone={4}'}
           </Text>
@@ -65,7 +65,7 @@ function Demo() {
     <QRCode
       value="https://mantine.dev"
       quietZone={4}
-      radius="md"
+      radius="md" radiusInset
       background="light-dark(var(--mantine-color-white), var(--mantine-color-gray-3))"
     />
   );
@@ -78,6 +78,7 @@ function DimmedDemo() {
       value="https://mantine.dev"
       quietZone={4}
       radius="md"
+      radiusInset
       background="light-dark(var(--mantine-color-white), var(--mantine-color-gray-3))"
     />
   );

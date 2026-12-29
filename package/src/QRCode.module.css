@@ -12,6 +12,12 @@
   overflow: hidden;
 }
 
+.root[data-radius-inset] {
+  box-sizing: border-box;
+  padding: var(--qr-code-inset);
+  background-color: var(--qr-code-background);
+}
+
 .svg {
   width: 100%;
   height: 100%;

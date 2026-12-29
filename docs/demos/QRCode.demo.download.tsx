@@ -70,7 +70,7 @@ function Demo() {
           ref={ref}
           value={VALUE}
           size="xl"
-          radius="sm"
+          radius="sm" radiusInset
           quietZone={2}
           errorCorrectionLevel="H"
           image="${DEMO_IMAGE}"
@@ -217,6 +217,7 @@ function Demo() {
           value={VALUE}
           size="xl"
           radius="sm"
+          radiusInset
           quietZone={2}
           errorCorrectionLevel="H"
           image={DEMO_IMAGE}

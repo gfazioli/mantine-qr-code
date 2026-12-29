@@ -16,6 +16,7 @@ export function QRCodeHero() {
         errorCorrectionLevel="H"
         quietZone={3}
         radius="lg"
+        radiusInset
         dotStyle="dots"
         cornerStyle="dots"
         image={favicon.src}

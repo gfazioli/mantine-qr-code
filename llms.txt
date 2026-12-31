@@ -2,7 +2,7 @@
 
 > A highly customizable QR Code component for React applications built with Mantine.
 
-- Version: 2.3.1
+- Version: 2.3.2
 - Install: `npm install @gfazioli/mantine-qr-code`
 - Import: `import { QRCode } from '@gfazioli/mantine-qr-code';`
 - Styles, required once at the root of the application, after `@mantine/core/styles.css`: `import '@gfazioli/mantine-qr-code/styles.css';`
